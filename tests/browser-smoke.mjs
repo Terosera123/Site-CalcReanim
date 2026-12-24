@@ -342,6 +342,20 @@ try {
     await click('[data-action="clear-home-search"]');
   });
 
+  await step('returning from a scale does not replay the list entrance', async () => {
+    await evaluate('window.scrollTo(0, 900)');
+    await sleep(150);
+    await evaluate(`document.querySelectorAll('.scale-card')[8].click()`);
+    await waitFor(`location.hash.startsWith('#/scale/') && !!document.querySelector('.back-fab')`, 'opened lower scale from scrolled home');
+    await sleep(180);
+    await click('.back-fab');
+    await waitFor(`location.hash === '#/' && document.querySelectorAll('.scale-card').length === 62`, 'back to full home list');
+    await sleep(180);
+    const entering = await count('.scale-card.is-entering');
+    ok(entering === 0, 'returning from a scale does not replay the first cards entrance');
+    ok((await evaluate('window.scrollY')) > 0, 'home scroll position restored after returning from a scale');
+  });
+
   await step('history: search, note, delete/undo, export dialog, clear dialog, reopen', async () => {
     await click('a[href="#/history"]');
     await waitFor(`location.hash === '#/history' && document.querySelectorAll('.history-card').length === 2`, 'history with two entries');

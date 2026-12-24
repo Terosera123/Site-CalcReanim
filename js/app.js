@@ -77,6 +77,8 @@
   var toastTimer = null;
   var navDepth = 0;
   var renderedHash = null;
+  var homeEntered = false;
+  var allEntered = false;
   var scrollMemory = {};
   var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   var onboardingActive = false;
@@ -543,6 +545,8 @@
   }
 
   function renderHome() {
+    var animateEnter = !homeEntered;
+    homeEntered = true;
     var total = (S.meta.scales || []).length;
     var html = '<main class="page home-page" id="main-content">' +
       '<section class="hero-card home-hero" ' + heroStyle('icu') + '>' +
@@ -565,7 +569,7 @@
       (Store.hiddenTags().length ? '<a class="fab-all" href="#/all" aria-label="' + esc(S.r('ui_all_scores')) + '">' + icon('ic_apps') + '</a>' : '') +
       '</main>';
     root.innerHTML = html;
-    renderHomeResults(true);
+    renderHomeResults(animateEnter);
   }
 
   function updateContinueSlot() {
@@ -638,6 +642,8 @@
   /* ------------------------------------------------------------------ */
 
   function renderAllScalesPage() {
+    var animateEnter = !allEntered;
+    allEntered = true;
     var count = (S.meta.scales || []).length;
     root.innerHTML = '<main class="page all-page" id="main-content">' +
       '<div class="sticky-header all-header"><div class="topbar">' +
@@ -646,7 +652,7 @@
       '<div class="topbar-subtitle">' + esc(S.rp('scale_count_all', count)) + '</div></div></div>' +
       searchFieldHTML('all-search', state.allQuery, S.r('ui_search_scores'), 'clear-all-search') +
       '</div><div id="all-results" class="page-body"></div>' + footerHTML() + '</main>';
-    renderAllResults(true);
+    renderAllResults(animateEnter);
   }
 
   function renderAllResults(animateEnter) {
