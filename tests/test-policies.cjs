@@ -24,7 +24,7 @@ for (const kind of ['privacy', 'terms']) {
 assert(policies.privacy.ru.join('\n').includes('service worker'), 'privacy describes the offline cache');
 assert(policies.terms.ru.join('\n').includes('сайта «Калькулятор Реаниматолога»'), 'terms describe the website');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-assert(html.includes('src="js/web-policies.js"'), 'index.html loads web policies');
+assert(html.includes("'js/web-policies.js'"), 'index.html loads web policies');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 assert(sw.includes('./js/web-policies.js'), 'service worker precaches web policies');
 

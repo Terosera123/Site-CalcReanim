@@ -208,6 +208,13 @@ try {
     ok((await evaluate('document.title')) === 'Intensivist Calculator', 'English app title after onboarding');
     ok((await textOf('.home-title')).includes('Calculator'), 'English home headline');
     ok((await textOf('.hero-count')).includes('62 ICU scores and calculators'), 'English scale count');
+    const uncolored = await evaluate(`Array.from(document.querySelectorAll('.scale-card')).filter(function (card) {
+      const badge = card.querySelector('.scale-badge');
+      const cardStyle = getComputedStyle(card);
+      const badgeStyle = getComputedStyle(badge);
+      return badgeStyle.color === cardStyle.color || badgeStyle.backgroundColor === cardStyle.backgroundColor;
+    }).length`);
+    ok(uncolored === 0, 'animated scale cards keep their category icon colours');
     await waitFor(`!!document.querySelector('.app-promo.show')`, 'full-app download notice');
     ok((await textOf('.app-promo-title')) === 'Full app', 'English app notice');
     const promoStores = await evaluate(`Array.from(document.querySelectorAll('.app-promo-store')).map(el => ({

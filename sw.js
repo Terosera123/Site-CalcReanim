@@ -1,11 +1,14 @@
 /* Service worker: makes the entire calculator available offline. */
-const CACHE = 'shkala-kom-glazgo-v5';
+const CACHE = 'shkala-kom-glazgo-v9';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/styles.css',
   './js/i18n-data.js',
+  './js/i18n-en.js',
+  './js/i18n-de.js',
+  './js/i18n-fr.js',
   './js/icons.js',
   './js/meta.js',
   './js/core.js',
@@ -48,22 +51,30 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Navigations stay network-first so a fresh index.html picks up a new cache
+  // version; versioned static assets are served from the precache immediately.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put('./index.html', copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match('./index.html').then(cached => cached || caches.match('./')))
+    );
+    return;
+  }
+
   event.respondWith(
-    fetch(request)
-      .then(response => {
-        if (response && response.ok && response.type === 'basic') {
-          const copy = response.clone();
-          const key = request.mode === 'navigate' ? './index.html' : request;
-          caches.open(CACHE).then(cache => cache.put(key, copy)).catch(() => {});
-        }
-        return response;
-      })
-      .catch(() => caches.match(request).then(cached => {
-        if (cached) return cached;
-        if (request.mode === 'navigate') {
-          return caches.match('./index.html').then(r => r || caches.match('./'));
-        }
-        return Response.error();
-      }))
+    caches.match(request).then(cached => cached || fetch(request).then(response => {
+      if (response && response.ok && response.type === 'basic') {
+        const copy = response.clone();
+        caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => {});
+      }
+      return response;
+    }))
   );
 });

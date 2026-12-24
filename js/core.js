@@ -32,6 +32,47 @@
     return Shkala.lang || 'ru';
   };
 
+  var languageWaiters = {};
+  /** Load a non-active language pack on demand (used by live onboarding switch). */
+  Shkala.loadLanguage = function (lang, callback) {
+    callback = callback || function () {};
+    if (Shkala.LANGS.indexOf(lang) < 0) { callback(false); return; }
+    if (lang === 'ru' || (I18N.resources && I18N.resources[lang] && I18N.phrases && I18N.phrases[lang])) {
+      callback(true);
+      return;
+    }
+    if (!root.document) { callback(false); return; }
+    if (languageWaiters[lang]) { languageWaiters[lang].push(callback); return; }
+    languageWaiters[lang] = [callback];
+    var script = root.document.createElement('script');
+    script.src = 'js/i18n-' + lang + '.js';
+    function finish(ok) {
+      var callbacks = languageWaiters[lang] || [];
+      delete languageWaiters[lang];
+      for (var i = 0; i < callbacks.length; i++) callbacks[i](ok);
+    }
+    script.onload = function () {
+      finish(!!(I18N.resources && I18N.resources[lang] && I18N.phrases && I18N.phrases[lang]));
+    };
+    script.onerror = function () { finish(false); };
+    (root.document.head || root.document.body).appendChild(script);
+  };
+
+  // Scale modules localise their labels at load time, so this must run before them.
+  (function () {
+    try {
+      var raw = root.localStorage ? root.localStorage.getItem('shkala.settings.v1') : null;
+      var saved = raw ? JSON.parse(raw) : {};
+      var lang = saved && saved.lang;
+      if (Shkala.LANGS.indexOf(lang) < 0) {
+        var nav = root.navigator || {};
+        lang = String(nav.language || (nav.languages && nav.languages[0]) || 'ru').toLowerCase().split('-')[0];
+        if (Shkala.LANGS.indexOf(lang) < 0) lang = 'ru';
+      }
+      Shkala.setLanguage(lang);
+    } catch (e) { /* Russian is the default. */ }
+  })();
+
   /** Translate a Russian literal from the original app code. */
   Shkala.tr = function (ru) {
     if (ru === null || ru === undefined || ru === '') return ru;

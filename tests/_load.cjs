@@ -12,6 +12,7 @@ global.localStorage = {
 
 const root = path.resolve(__dirname, '..');
 require(path.join(root, 'js/i18n-data.js'));
+for (const lang of ['en', 'de', 'fr']) require(path.join(root, 'js/i18n-' + lang + '.js'));
 require(path.join(root, 'js/icons.js'));
 require(path.join(root, 'js/meta.js'));
 require(path.join(root, 'js/core.js'));

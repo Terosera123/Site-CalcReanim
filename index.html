@@ -34,36 +34,35 @@
     <div class="noscript">Для работы сайта включите JavaScript. Все расчёты выполняются локально в браузере.</div>
   </noscript>
 
-  <script src="js/i18n-data.js"></script>
-  <script src="js/icons.js"></script>
-  <script src="js/meta.js"></script>
-  <script src="js/core.js"></script>
-  <script src="js/search.js"></script>
-  <script src="js/store.js"></script>
   <script>
-    /* The legacy form definitions localise their labels when they load, so the
-       saved/initial language must be active before the scale scripts run. */
+    /* Only the active language pack is executed. async=false keeps the load
+       order while the browser downloads the files in parallel. */
     (function () {
+      var lang = 'ru';
       try {
         var raw = localStorage.getItem('shkala.settings.v1');
         var saved = raw ? JSON.parse(raw) : {};
-        var lang = saved && saved.lang;
-        if (Shkala.LANGS.indexOf(lang) < 0) {
+        lang = saved && saved.lang;
+        if (['ru', 'en', 'de', 'fr'].indexOf(lang) < 0) {
           lang = String((navigator.language || 'ru')).toLowerCase().split('-')[0];
-          if (Shkala.LANGS.indexOf(lang) < 0) lang = 'ru';
+          if (['ru', 'en', 'de', 'fr'].indexOf(lang) < 0) lang = 'ru';
         }
-        Shkala.setLanguage(lang);
-      } catch (e) { /* core falls back to Russian */ }
+      } catch (e) { lang = 'ru'; }
+      var files = ['js/i18n-data.js'];
+      if (lang !== 'ru') files.push('js/i18n-' + lang + '.js');
+      files = files.concat([
+        'js/icons.js', 'js/meta.js', 'js/core.js', 'js/search.js', 'js/store.js',
+        'js/scale-data-a.js', 'js/scale-data-b.js', 'js/scale-data-c.js', 'js/scale-data-d.js',
+        'js/scale-manual-a.js', 'js/scale-manual-b.js', 'js/scale-manual-c.js',
+        'js/web-policies.js', 'js/app.js'
+      ]);
+      for (var i = 0; i < files.length; i++) {
+        var script = document.createElement('script');
+        script.src = files[i];
+        script.async = false;
+        document.body.appendChild(script);
+      }
     })();
   </script>
-  <script src="js/scale-data-a.js"></script>
-  <script src="js/scale-data-b.js"></script>
-  <script src="js/scale-data-c.js"></script>
-  <script src="js/scale-data-d.js"></script>
-  <script src="js/scale-manual-a.js"></script>
-  <script src="js/scale-manual-b.js"></script>
-  <script src="js/scale-manual-c.js"></script>
-  <script src="js/web-policies.js"></script>
-  <script src="js/app.js"></script>
 </body>
 </html>

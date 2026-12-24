@@ -40,16 +40,19 @@ for (const [tag, def] of Object.entries(Shkala.manualScales)) {
   assert(def.calculateLabel && def.calculateLabel.length > 2, tag + ' has a calculate label');
 }
 
-// HTML includes every script and matches the declared count.
+// HTML loads every script through the ordered loader and matches the declared count.
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const file of ['js/i18n-data.js', 'js/icons.js', 'js/meta.js', 'js/core.js', 'js/search.js', 'js/store.js',
+for (const file of ['js/i18n-data.js', 'js/i18n-', 'js/icons.js', 'js/meta.js', 'js/core.js', 'js/search.js', 'js/store.js',
   'js/scale-data-a.js', 'js/scale-data-b.js', 'js/scale-data-c.js', 'js/scale-data-d.js',
   'js/scale-manual-a.js', 'js/scale-manual-b.js', 'js/scale-manual-c.js', 'js/app.js']) {
-  assert(html.includes('src="' + file + '"'), 'index.html loads ' + file);
+  assert(html.includes("'" + file), 'index.html loads ' + file);
+}
+for (const lang of ['en', 'de', 'fr']) {
+  assert(!html.includes("'" + 'js/i18n-' + lang + ".js'"), 'only the active language pack is injected');
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 for (const file of ['scale-data-a.js', 'scale-data-b.js', 'scale-data-c.js', 'scale-data-d.js',
-  'scale-manual-a.js', 'scale-manual-b.js', 'scale-manual-c.js', 'app.js']) {
+  'scale-manual-a.js', 'scale-manual-b.js', 'scale-manual-c.js', 'i18n-en.js', 'i18n-de.js', 'i18n-fr.js', 'app.js']) {
   assert(sw.includes(file), 'service worker precaches ' + file);
 }
 // Manifest is valid JSON and lists five shortcuts.

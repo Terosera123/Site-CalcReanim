@@ -105,7 +105,7 @@
 
   function catStyle(scale) {
     var soft = String(scale.soft || '').replace(/_/g, '-');
-    return 'style="--cat:var(--cat-' + scale.color + ');--cat-soft:var(--cat-' + soft + ')"';
+    return '--cat:var(--cat-' + scale.color + ');--cat-soft:var(--cat-' + soft + ')';
   }
 
   function subtitleFor(scale) {
@@ -514,9 +514,11 @@
       '" aria-label="' + esc(S.r('ui_clear_search')) + '">' + icon('ic_close') + '</button></div>';
   }
 
-  function scaleCardHTML(scale) {
+  function scaleCardHTML(scale, enterIndex) {
     var title = scale.title;
-    return '<a class="scale-card" href="#/scale/' + encodeURIComponent(scale.tag) + '" ' + catStyle(scale) + '>' +
+    var entering = enterIndex === undefined ? '' : ' is-entering';
+    var style = catStyle(scale) + (enterIndex === undefined ? '' : ';--card-index:' + Math.min(enterIndex, 11));
+    return '<a class="scale-card' + entering + '" style="' + style + '" href="#/scale/' + encodeURIComponent(scale.tag) + '">' +
       '<span class="scale-badge">' + icon(scale.icon) + '</span>' +
       '<span class="scale-text"><span class="scale-title">' + esc(title) + '</span>' +
       '<span class="scale-subtitle">' + esc(subtitleFor(scale)) + '</span></span>' +
@@ -563,7 +565,7 @@
       (Store.hiddenTags().length ? '<a class="fab-all" href="#/all" aria-label="' + esc(S.r('ui_all_scores')) + '">' + icon('ic_apps') + '</a>' : '') +
       '</main>';
     root.innerHTML = html;
-    renderHomeResults();
+    renderHomeResults(true);
   }
 
   function updateContinueSlot() {
@@ -582,7 +584,7 @@
       '<span class="continue-chevron">' + icon('ic_chevron_right') + '</span></a>';
   }
 
-  function renderHomeResults() {
+  function renderHomeResults(animateEnter) {
     var resultsEl = document.getElementById('home-results');
     var slot = document.getElementById('home-searchall-slot');
     if (!resultsEl) return;
@@ -618,7 +620,9 @@
       resultsEl.innerHTML = html;
       return;
     }
-    resultsEl.innerHTML = '<div class="scale-list">' + shown.map(scaleCardHTML).join('') + '</div>';
+    resultsEl.innerHTML = '<div class="scale-list">' + shown.map(function (s, i) {
+      return scaleCardHTML(s, animateEnter === true && i < 12 ? i : undefined);
+    }).join('') + '</div>';
   }
 
   function clearHomeSearch() {
@@ -642,10 +646,10 @@
       '<div class="topbar-subtitle">' + esc(S.rp('scale_count_all', count)) + '</div></div></div>' +
       searchFieldHTML('all-search', state.allQuery, S.r('ui_search_scores'), 'clear-all-search') +
       '</div><div id="all-results" class="page-body"></div>' + footerHTML() + '</main>';
-    renderAllResults();
+    renderAllResults(true);
   }
 
-  function renderAllResults() {
+  function renderAllResults(animateEnter) {
     var el = document.getElementById('all-results');
     if (!el) return;
     var all = allScalesSorted();
@@ -655,7 +659,9 @@
       el.innerHTML = emptyStateHTML(x('nothingFound'), S.r('settings_empty_search'));
       return;
     }
-    el.innerHTML = '<div class="scale-list">' + shown.map(scaleCardHTML).join('') + '</div>';
+    el.innerHTML = '<div class="scale-list">' + shown.map(function (s, i) {
+      return scaleCardHTML(s, animateEnter === true && i < 12 ? i : undefined);
+    }).join('') + '</div>';
   }
 
   function clearAllSearch() {
@@ -1355,8 +1361,8 @@
       '<button type="button" class="icon-btn modal-close" data-action="close-modal" aria-label="' + esc(x('close')) + '">' + icon('ic_close') + '</button></div>' +
       '<div class="option-list" role="listbox" aria-labelledby="sheet-title">' +
       options.map(function (opt, i) {
-        return '<button type="button" class="option-item' + (i === current ? ' selected' : '') + '" role="option" aria-selected="' +
-          (i === current) + '" data-action="' + action + '" data-index="' + i + '"><span>' + esc(opt.label) + '</span>' +
+        return '<button type="button" class="option-item' + (i === current ? ' selected' : '') + '" style="--option-index:' + Math.min(i, 10) +
+          '" role="option" aria-selected="' + (i === current) + '" data-action="' + action + '" data-index="' + i + '"><span>' + esc(opt.label) + '</span>' +
           (i === current ? CHECK_PATH : '') + '</button>';
       }).join('') + '</div>';
     showModal(html, {className: 'sheet', backdropClass: 'sheet-backdrop', ariaLabel: title, initialFocus: '.option-item.selected'});
@@ -2041,11 +2047,15 @@
     }
     if (t.matches && t.matches('input[name="onboarding-lang"]')) {
       if (state.onboarding) {
-        state.onboarding.lang = t.value;
-        S.setLanguage(t.value);
-        document.documentElement.lang = t.value;
-        renderCurrent({keepScroll: true});
-        renderOnboarding();
+        var nextLang = t.value;
+        state.onboarding.lang = nextLang;
+        S.loadLanguage(nextLang, function (ok) {
+          if (!ok || !state.onboarding || state.onboarding.lang !== nextLang) return;
+          S.setLanguage(nextLang);
+          document.documentElement.lang = nextLang;
+          renderCurrent({keepScroll: true});
+          renderOnboarding();
+        });
       }
       return;
     }
