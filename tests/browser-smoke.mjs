@@ -439,11 +439,17 @@ try {
   await step('legal pages, changelog modal and persistence across reload', async () => {
     await goHash('#/privacy');
     await waitFor(`document.querySelector('.hero-title')?.textContent === 'Политика конфиденциальности'`, 'privacy page');
-    ok((await textOf('.legal-card')).includes('localStorage'), 'web privacy describes local storage');
+    const privacyText = await textOf('.legal-card');
+    ok(privacyText.includes('localStorage'), 'web privacy describes browser storage');
+    ok(privacyText.includes('service worker'), 'web privacy describes the offline cache');
+    ok(!/AppMetrica|Firebase|Android/.test(privacyText), 'web privacy does not mention app-only services');
     await noOverflow('privacy');
     await goHash('#/terms');
     await waitFor(`document.querySelector('.hero-title')?.textContent === 'Пользовательское соглашение'`, 'terms page');
-    ok((await textOf('.legal-card')).includes('ОТКАЗ ОТ МЕДИЦИНСКОЙ ОТВЕТСТВЕННОСТИ'), 'terms content');
+    const termsText = await textOf('.legal-card');
+    ok(termsText.includes('ОТКАЗ ОТ МЕДИЦИНСКОЙ ОТВЕТСТВЕННОСТИ'), 'terms content');
+    ok(termsText.includes('разработчиком сайта «Калькулятор Реаниматолога»'), 'terms are adapted to the website');
+    await noOverflow('terms');
     await goHash('#/');
     await waitFor(`!!document.querySelector('.site-footer')`, 'home footer');
     await click('.footer-version');

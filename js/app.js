@@ -6,6 +6,7 @@
   var Store = S.store;
   var Icons = window.ShkalaIcons || {};
   var I18N = S.i18nData;
+  var POLICIES = window.ShkalaWebPolicies || {};
   var root = document.getElementById('app-root');
   var modalRoot = document.getElementById('modal-root');
   var toastRoot = document.getElementById('toast-root');
@@ -40,37 +41,6 @@
     var item = EXTRA[key];
     return item ? (item[S.lang] || item.ru) : key;
   }
-
-  var WEB_PRIVACY = {
-    ru: [
-      ['', 'Веб-версия «Калькулятора Реаниматолога» не запрашивает ФИО, номер истории болезни и другие персональные данные. Все введённые показатели, результаты расчётов, история и заметки обрабатываются локально в вашем браузере.'],
-      ['ЧТО СОБИРАЕТСЯ', 'Ничего. Сайт не использует аналитику, рекламу, push-уведомления и не отправляет введённые данные на сервер.'],
-      ['ГДЕ ХРАНЯТСЯ ДАННЫЕ', 'История расчётов, заметки и настройки хранятся в локальном хранилище браузера (localStorage) на этом устройстве. Они не синхронизируются между устройствами и не передаются третьим лицам. Чтобы сохранить или перенести историю, выгрузите её в JSON на экране истории.'],
-      ['КАК УДАЛИТЬ', 'Удалите отдельные записи или очистите историю на экране истории. Очистка данных сайта в браузере также удалит историю и настройки.'],
-      ['ВАЖНО', 'Сайт — справочный инструмент, а не медицинское изделие. Он не ставит диагноз и не назначает лечение.']
-    ],
-    en: [
-      ['', 'The web version of Intensivist Calculator never asks for a patient’s name, medical record number or any other personal data. All entered values, results, history and notes are processed locally in your browser.'],
-      ['WHAT IS COLLECTED', 'Nothing. The site uses no analytics, advertising or push notifications and sends no entered data to a server.'],
-      ['WHERE DATA IS STORED', 'Calculation history, notes and settings are kept in your browser’s local storage on this device. They are not synced between devices or shared with third parties. Use Export on the History screen to save or move your history as JSON.'],
-      ['HOW TO DELETE IT', 'Delete individual entries or clear the whole history on the History screen. Clearing this site’s data in your browser also removes its history and settings.'],
-      ['IMPORTANT', 'This website is a reference tool, not a medical device. It does not diagnose or prescribe treatment.']
-    ],
-    de: [
-      ['', 'Die Webversion des Rechners für Intensivmediziner fragt weder nach Name, Krankenaktennummer noch nach anderen personenbezogenen Daten. Alle Eingaben, Ergebnisse, der Verlauf und Notizen werden lokal in Ihrem Browser verarbeitet.'],
-      ['WAS ERFASST WIRD', 'Nichts. Die Website verwendet keine Analyse-, Werbe- oder Push-Dienste und sendet keine Eingaben an einen Server.'],
-      ['WO DIE DATEN GESPEICHERT WERDEN', 'Berechnungsverlauf, Notizen und Einstellungen liegen im lokalen Speicher (localStorage) Ihres Browsers auf diesem Gerät. Sie werden nicht zwischen Geräten synchronisiert und nicht an Dritte weitergegeben. Nutzen Sie „Export“ im Verlauf, um ihn als JSON zu sichern oder zu übertragen.'],
-      ['WIE SIE GELÖSCHT WERDEN', 'Löschen Sie einzelne Einträge oder den gesamten Verlauf auf der Verlauf-Seite. Das Löschen der Websitedaten im Browser entfernt ebenfalls Verlauf und Einstellungen.'],
-      ['WICHTIG', 'Diese Website ist ein Nachschlagewerk und kein Medizinprodukt. Sie stellt keine Diagnosen und verordnet keine Therapie.']
-    ],
-    fr: [
-      ['', 'La version web du calculateur du réanimateur ne demande ni nom, ni numéro de dossier médical, ni aucune autre donnée personnelle. Toutes les valeurs saisies, les résultats, l’historique et les notes sont traités localement dans votre navigateur.'],
-      ['CE QUI EST COLLECTÉ', 'Rien. Le site n’utilise ni analyse, ni publicité, ni notifications push et n’envoie aucune donnée saisie à un serveur.'],
-      ['OÙ SONT STOCKÉES LES DONNÉES', 'L’historique des calculs, les notes et les réglages résident dans le stockage local (localStorage) de votre navigateur, sur cet appareil. Ils ne sont pas synchronisés entre appareils et ne sont pas transmis à des tiers. Pour conserver ou transférer l’historique, exportez-le en JSON depuis l’écran Historique.'],
-      ['COMMENT LES SUPPRIMER', 'Supprimez des entrées ou effacez tout l’historique depuis l’écran Historique. Effacer les données du site dans le navigateur supprime aussi l’historique et les réglages.'],
-      ['IMPORTANT', 'Ce site est un outil de référence, pas un dispositif médical. Il n’établit pas de diagnostic et ne prescrit aucun traitement.']
-    ]
-  };
 
   var HERO = {
     icu: ['#143A80', '#2563EB'],
@@ -1773,15 +1743,8 @@
   function renderLegalPage(kind) {
     var isPrivacy = kind === 'privacy';
     var title = isPrivacy ? S.r('ui_privacy_policy') : S.r('ui_terms_of_use');
-    var content;
-    if (isPrivacy) {
-      var blocks = WEB_PRIVACY[S.lang] || WEB_PRIVACY.ru;
-      content = blocks.map(function (b) {
-        return (b[0] ? '<h2>' + esc(b[0]) + '</h2>' : '') + '<p>' + esc(b[1]) + '</p>';
-      }).join('');
-    } else {
-      content = '<p class="preline">' + newline(S.r('terms_body')) + '</p>';
-    }
+    var lines = (POLICIES[kind] && (POLICIES[kind][S.lang] || POLICIES[kind].ru)) || [];
+    var content = '<p class="preline">' + newline(lines.join('\n')) + '</p>';
     root.innerHTML = '<main class="page legal-page" id="main-content">' +
       '<div class="sticky-header"><div class="topbar">' +
       '<button type="button" class="icon-btn" data-action="back" aria-label="' + esc(S.r('action_back')) + '">' + icon('ic_back') + '</button>' +

@@ -5,7 +5,8 @@ const tests = [
   'check-data-baseline.cjs',
   'test-data-a.cjs', 'test-data-b.cjs', 'test-data-c.cjs', 'test-data-d.cjs',
   'test-manual-a.cjs', 'test-manual-b.cjs', 'test-manual-c.cjs',
-  'test-search.cjs', 'test-store.cjs', 'test-registration.cjs'
+  'test-search.cjs', 'test-store.cjs', 'test-registration.cjs',
+  'test-policies.cjs'
 ];
 let failed = 0;
 for (const test of tests) {
