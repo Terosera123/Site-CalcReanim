@@ -208,6 +208,20 @@ try {
     ok((await evaluate('document.title')) === 'Intensivist Calculator', 'English app title after onboarding');
     ok((await textOf('.home-title')).includes('Calculator'), 'English home headline');
     ok((await textOf('.hero-count')).includes('62 ICU scores and calculators'), 'English scale count');
+    await waitFor(`!!document.querySelector('.app-promo.show')`, 'full-app download notice');
+    ok((await textOf('.app-promo-title')) === 'Full app', 'English app notice');
+    const promoStores = await evaluate(`Array.from(document.querySelectorAll('.app-promo-store')).map(el => ({
+      tag: el.tagName, text: el.textContent.trim().replace(/\\s+/g, ' '), disabled: !!el.disabled,
+      href: el.getAttribute('href'), target: el.getAttribute('target'), rel: el.getAttribute('rel')
+    }))`);
+    ok(promoStores.length === 3, 'three app stores in the notice');
+    ok(promoStores[0].tag === 'A' && promoStores[0].href === 'https://www.rustore.ru/catalog/app/com.example.shkalakomglazgo', 'RuStore download URL');
+    ok(promoStores[0].target === '_blank' && promoStores[0].rel.includes('noopener'), 'RuStore opens safely in a new tab');
+    ok(promoStores[1].disabled && promoStores[1].text === 'Google Play soon', 'Google Play is disabled and marked soon');
+    ok(promoStores[2].disabled && promoStores[2].text === 'App Store soon', 'App Store is disabled and marked soon');
+    await click('[data-action="dismiss-app-promo"]');
+    ok((await count('.app-promo')) === 0, 'app notice closes');
+    ok((await evaluate(`sessionStorage.getItem('shkala.appPromo.seen')`)) === '1', 'app notice is remembered for the session');
   });
 
   await step('language switch in settings reloads and keeps settings page', async () => {
@@ -217,10 +231,20 @@ try {
     await click('[data-action="open-language"]');
     await waitFor(`!!document.querySelector('input[name="settings-lang"][value="ru"]')`, 'language dialog');
     await click('input[name="settings-lang"][value="ru"]');
+    // Re-show the session notice to verify its Russian wording.
+    await evaluate(`sessionStorage.removeItem('shkala.appPromo.seen')`);
     await click('[data-action="apply-language"]');
     await sleep(1100);
     await waitFor(`document.querySelector('.settings-topbar .topbar-title')?.textContent === 'Настроить меню'`, 'Russian settings after reload', 8000);
     ok((await evaluate('document.documentElement.lang')) === 'ru', 'html lang set to ru');
+    await waitFor(`!!document.querySelector('.app-promo.show')`, 'Russian full-app notice');
+    ok((await textOf('.app-promo-title')) === 'Полная версия приложения', 'Russian app notice');
+    const soonLabels = await evaluate(`Array.from(document.querySelectorAll('.app-promo-soon')).map(el => el.textContent)`);
+    ok(soonLabels.length === 2 && soonLabels.every(t => t === 'скоро'), 'unavailable stores are marked скоро');
+    const soonOpacity = await evaluate(`Array.from(document.querySelectorAll('.app-promo-store:disabled')).map(el => Number(getComputedStyle(el).opacity))`);
+    ok(soonOpacity.length === 2 && soonOpacity.every(v => v < 0.8), 'unavailable stores are dimmed');
+    await click('[data-action="dismiss-app-promo"]');
+    ok(!(await evaluate(`!!document.querySelector('.app-promo')`)), 'Russian app notice closes');
     await shot('03-settings-light');
     await click('[data-action="back"]');
     await waitFor(`location.hash === '#/' && !!document.querySelector('.home-title')`, 'back to home');

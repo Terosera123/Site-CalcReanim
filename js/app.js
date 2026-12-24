@@ -12,6 +12,7 @@
   var toastRoot = document.getElementById('toast-root');
   var esc = S.escapeHtml;
   var SUPPORT_URL = 'https://donatex.gg/donate/ditorydev';
+  var RUSTORE_URL = 'https://www.rustore.ru/catalog/app/com.example.shkalakomglazgo';
   var EMAIL = 'ditory.dev@inbox.ru';
   var appName = function () { return S.r('app_name'); };
 
@@ -34,7 +35,11 @@
     clearHistoryDone: {ru: 'История очищена', en: 'History cleared', de: 'Verlauf gelöscht', fr: 'Historique effacé'},
     errorGeneric: {ru: 'Не удалось выполнить расчёт', en: 'Could not calculate the result', de: 'Berechnung nicht möglich', fr: 'Impossible d’effectuer le calcul'},
     copied: {ru: 'Скопировано', en: 'Copied', de: 'Kopiert', fr: 'Copié'},
-    copyFailed: {ru: 'Не удалось скопировать текст', en: 'Could not copy the text', de: 'Text konnte nicht kopiert werden', fr: 'Impossible de copier le texte'}
+    copyFailed: {ru: 'Не удалось скопировать текст', en: 'Could not copy the text', de: 'Text konnte nicht kopiert werden', fr: 'Impossible de copier le texte'},
+    appPromoTitle: {ru: 'Полная версия приложения', en: 'Full app', de: 'Vollständige App', fr: 'Version complète de l’application'},
+    appPromoRuStore: {ru: 'Скачать приложение в RuStore', en: 'Download the app on RuStore', de: 'App bei RuStore herunterladen', fr: 'Télécharger l’application sur RuStore'},
+    appPromoSoon: {ru: 'скоро', en: 'soon', de: 'bald', fr: 'bientôt'},
+    appPromoDismiss: {ru: 'Закрыть уведомление о приложении', en: 'Dismiss app download notice', de: 'Hinweis zur App schließen', fr: 'Fermer l’annonce de l’application'}
   };
 
   function x(key) {
@@ -75,6 +80,10 @@
   var scrollMemory = {};
   var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   var onboardingActive = false;
+  var promoRoot = document.getElementById('app-promo-root');
+  var appPromoShown = false;
+  var appPromoTimer = null;
+  var APP_PROMO_SEEN = 'shkala.appPromo.seen';
 
   /* ------------------------------------------------------------------ */
   /* Small rendering helpers                                            */
@@ -87,6 +96,7 @@
   }
 
   var CHECK_PATH = '<svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.6l4.4 4.4L19.2 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var DOWNLOAD_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v10m-4-4 4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function heroStyle(name) {
     var c = HERO[name] || HERO.icu;
@@ -425,6 +435,7 @@
     state.onboarding = null;
     closeModal(true);
     renderCurrent({keepScroll: true});
+    scheduleAppPromo();
   }
 
   /* ------------------------------------------------------------------ */
@@ -440,6 +451,52 @@
       '<button type="button" class="footer-version" data-action="changelog">' +
       esc(S.r('version_label', I18N.version)) + ' <span aria-hidden="true">·</span> ' + esc(x('whatsNew')) +
       '</button></footer>';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Full-app download notice                                           */
+  /* ------------------------------------------------------------------ */
+
+  function appPromoHTML() {
+    return '<aside class="app-promo" aria-labelledby="app-promo-title">' +
+      '<div class="app-promo-head">' +
+      '<img class="app-promo-icon" src="assets/icon-192.png" alt="" width="38" height="38">' +
+      '<h2 class="app-promo-title" id="app-promo-title">' + esc(x('appPromoTitle')) + '</h2>' +
+      '<button type="button" class="icon-btn app-promo-close" data-action="dismiss-app-promo" aria-label="' +
+      esc(x('appPromoDismiss')) + '">' + icon('ic_close') + '</button></div>' +
+      '<div class="app-promo-stores">' +
+      '<a class="app-promo-store app-promo-store--live" href="' + RUSTORE_URL +
+      '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x('appPromoRuStore')) + '">' +
+      DOWNLOAD_ICON + '<span>RuStore</span></a>' +
+      '<button type="button" class="app-promo-store" disabled><span>Google Play</span> ' +
+      '<span class="app-promo-soon">' + esc(x('appPromoSoon')) + '</span></button>' +
+      '<button type="button" class="app-promo-store" disabled><span>App Store</span> ' +
+      '<span class="app-promo-soon">' + esc(x('appPromoSoon')) + '</span></button>' +
+      '</div></aside>';
+  }
+
+  function scheduleAppPromo() {
+    if (!promoRoot || appPromoShown || appPromoTimer || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
+    try {
+      if (sessionStorage.getItem(APP_PROMO_SEEN) === '1') return;
+    } catch (e) { /* storage may be unavailable */ }
+    appPromoTimer = setTimeout(function () {
+      appPromoTimer = null;
+      if (appPromoShown || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
+      appPromoShown = true;
+      try { sessionStorage.setItem(APP_PROMO_SEEN, '1'); } catch (e) { /* show once per page load */ }
+      promoRoot.innerHTML = appPromoHTML();
+      requestAnimationFrame(function () {
+        var promo = promoRoot.querySelector('.app-promo');
+        if (promo) promo.classList.add('show');
+      });
+    }, 900);
+  }
+
+  function dismissAppPromo() {
+    appPromoShown = true;
+    if (appPromoTimer) { clearTimeout(appPromoTimer); appPromoTimer = null; }
+    if (promoRoot) promoRoot.innerHTML = '';
   }
 
   function emptyStateHTML(title, text, extra) {
@@ -1918,6 +1975,7 @@
         case 'share-result': shareCurrentResult(); break;
         case 'reset-scale': resetScale(); break;
         case 'changelog': openChangelog(); break;
+        case 'dismiss-app-promo': dismissAppPromo(); break;
         case 'export': openExportModal(); break;
         case 'import': {
           var file = document.getElementById('import-file');
@@ -2123,6 +2181,8 @@
   renderCurrent();
   if (!Store.getSettings().disclaimerAccepted) {
     showOnboarding();
+  } else {
+    scheduleAppPromo();
   }
 
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !/[?&]nosw=1(?:&|$)/.test(location.search)) {
