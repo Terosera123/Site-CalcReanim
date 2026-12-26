@@ -22,7 +22,7 @@ const server = http.createServer((req, res) => {
     if (!file.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
     res.writeHead(200, {'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store'});
     const data = fs.readFileSync(file);
-    res.end(upgrade && rel === '/sw.js' ? data.toString('utf8').replace('shkala-kom-glazgo-v21', 'shkala-kom-glazgo-test-update') : data);
+    res.end(upgrade && rel === '/sw.js' ? data.toString('utf8').replace(/shkala-kom-glazgo-v\d+/, 'shkala-kom-glazgo-test-update') : data);
   } catch (e) { res.writeHead(404); res.end('not found'); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -102,6 +102,7 @@ try {
   await evaluate(`location.hash='#/scale/glasgow'`);
   ok(await waitFor(`document.querySelector('.hero-title')?.textContent === 'Шкала Ком Глазго'`), 'GCS form loads offline');
   ok((await evaluate(`document.querySelectorAll('.field-wrap').length`)) === 5, 'GCS fields rendered offline');
+  ok(await evaluate(`Shkala.historyPdf([{scale:'ШКГ', time:Date.now(), body:'Результат: 15'}], {title:'Калькулятор', version:'Версия', unknown:'?', note:'Заметка'}).type === 'application/pdf'`), 'real PDF can be created offline');
   await evaluate(`location.hash='#/history'`);
   ok(await waitFor(`document.querySelector('.history-title') || document.querySelector('.topbar-title')?.textContent === 'История'`), 'history loads offline');
   await send('Network.emulateNetworkConditions', {offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1, connectionType: 'wifi'});

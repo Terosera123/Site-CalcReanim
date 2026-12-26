@@ -298,6 +298,7 @@ try {
     ok(hist[0].calculationVersion === '2026-12-26.1', 'calculation version saved');
     await evaluate('window.print = function () {}');
     await click('[data-action="print-report"]');
+    ok((await textOf('[data-action="print-report"]')) === 'Печать', 'print button has an unambiguous label');
     ok((await textOf('#print-report')).includes('Сумма баллов: 3'), 'print report contains calculated result');
     ok((await textOf('#print-report')).includes('2026-12-26.1'), 'print report contains version');
     ok(hist[0].inputs.choices.thrombocytopenia === 1 && hist[0].inputs.choices.timing === 2, 'inputs saved');
@@ -390,8 +391,35 @@ try {
     await waitFor(`document.querySelectorAll('.history-card').length === ${beforeDelete}`, 'delete undone');
     await click('#history-export-btn');
     await waitFor(`!!document.querySelector('.export-options')`, 'export dialog');
-    ok((await count('.export-option')) === 2, 'two export options');
-    await click('[data-action="close-modal"]');
+    ok((await count('.export-option')) === 3, 'JSON, CSV and PDF export options');
+    await evaluate(`(() => {
+      const original = URL.createObjectURL;
+      URL.createObjectURL = function(blob) { window.__lastDownload = blob; return original.call(URL, blob); };
+      window.print = function() { throw new Error('PDF export must not open print'); };
+    })()`);
+    await click('[data-action="export-pdf"]');
+    await waitFor(`window.__lastDownload?.type === 'application/pdf'`, 'PDF blob created for history');
+    const pdfDir = path.join(ROOT, 'tmp', 'pdfs');
+    fs.mkdirSync(pdfDir, {recursive: true});
+    async function readDownloadedPdf() {
+      const base64 = await evaluate(`window.__lastDownload.arrayBuffer().then(buffer => { let text = ''; for (const byte of new Uint8Array(buffer)) text += String.fromCharCode(byte); return btoa(text); })`);
+      return Buffer.from(base64, 'base64');
+    }
+    const pdf = await readDownloadedPdf();
+    ok(pdf.subarray(0, 8).toString() === '%PDF-1.4', 'download is a real PDF');
+    ok((pdf.toString('latin1').match(/\/Type \/Page\b/g) || []).length === 2, 'history PDF includes both saved records');
+    fs.writeFileSync(path.join(pdfDir, 'history.pdf'), pdf);
+    await click('.history-card [data-action="pdf-history"]');
+    const singlePdf = await readDownloadedPdf();
+    ok((singlePdf.toString('latin1').match(/\/Type \/Page\b/g) || []).length === 1, 'entry button exports only that record');
+    fs.writeFileSync(path.join(pdfDir, 'entry.pdf'), singlePdf);
+    const longPdf = await evaluate(`(() => {
+      const blob = Shkala.historyPdf([{scale:'Проверка кириллицы: SOFA, SpO₂, ≥ 3', time:Date.now(), body:('Длинный результат с единицами ммоль/л и символами ≤ ≥ —. ').repeat(300), note:'Контроль утром'}], {title:'Калькулятор', version:'Версия', unknown:'неизвестна', note:'Заметка'});
+      return blob.arrayBuffer().then(buffer => { let text=''; for (const byte of new Uint8Array(buffer)) text += String.fromCharCode(byte); return btoa(text); });
+    })()`);
+    const longBytes = Buffer.from(longPdf, 'base64');
+    ok((longBytes.toString('latin1').match(/\/Type \/Page\b/g) || []).length > 2, 'long text continues onto further pages');
+    fs.writeFileSync(path.join(pdfDir, 'long.pdf'), longBytes);
     await click('#history-clear-btn');
     await waitFor(`!!document.querySelector('[data-action="confirm-clear"]')`, 'clear confirmation');
     await click('.modal [data-action="close-modal"]');

@@ -23,7 +23,10 @@
     draftSaved: {"ru": "Черновик сохранён", "en": "Draft saved", "de": "Entwurf gespeichert", "fr": "Brouillon enregistré"},
     progress: {"ru": "Заполнено", "en": "Completed", "de": "Ausgefüllt", "fr": "Rempli"},
     nextMissing: {"ru": "К следующему пропуску", "en": "Next missing field", "de": "Nächstes fehlendes Feld", "fr": "Champ manquant suivant"},
-    printReport: {"ru": "Печать / PDF", "en": "Print / PDF", "de": "Drucken / PDF", "fr": "Imprimer / PDF"},
+    printReport: {"ru": "Печать", "en": "Print", "de": "Drucken", "fr": "Imprimer"},
+    pdfExport: {ru: 'Скачать PDF', en: 'Download PDF', de: 'PDF herunterladen', fr: 'Télécharger le PDF'},
+    pdfError: {ru: 'Не удалось создать PDF', en: 'Could not create PDF', de: 'PDF konnte nicht erstellt werden', fr: 'Impossible de créer le PDF'},
+    pdfNote: {ru: 'Заметка', en: 'Note', de: 'Notiz', fr: 'Note'},
     algorithm: {"ru": "Версия расчёта", "en": "Calculation version", "de": "Berechnungsversion", "fr": "Version du calcul"},
     unknownVersion: {"ru": "неизвестна", "en": "unknown", "de": "unbekannt", "fr": "inconnue"},
     offlineReady: {"ru": "Готово к работе без интернета", "en": "Ready for offline use", "de": "Offline verfügbar", "fr": "Disponible hors connexion"},
@@ -1535,6 +1538,7 @@
         esc(S.r('history_open')) + icon('ic_chevron_right', 'btn-chevron') + '</button>' : '') +
       '<button type="button" class="text-btn" data-action="share-history" data-id="' + esc(entry.id) + '">' +
       icon('ic_share') + esc(S.r('result_share')) + '</button>' +
+      '<button type="button" class="text-btn" data-action="pdf-history" data-id="' + esc(entry.id) + '">' + esc(x('pdfExport')) + '</button>' +
       '<button type="button" class="text-btn danger" data-action="delete-history" data-id="' + esc(entry.id) + '">' +
       icon('ic_trash') + esc(S.r('history_delete')) + '</button>' +
       '</div></article>';
@@ -1658,7 +1662,9 @@
       icon('ic_chevron_right') + '</button>' +
       '<button type="button" class="export-option" data-action="export-csv">' + '<span class="export-icon">' + icon('ic_save') + '</span>' +
       '<span class="export-text"><span class="export-name">' + esc(S.r('history_export_csv')) + '</span><span class="export-hint">.csv</span></span>' +
-      icon('ic_chevron_right') + '</button></div>' +
+      icon('ic_chevron_right') + '</button>' +
+      '<button type="button" class="export-option" data-action="export-pdf"><span class="export-icon">' + icon('ic_save') + '</span>' +
+      '<span class="export-text"><span class="export-name">' + esc(x('pdfExport')) + '</span><span class="export-hint">.pdf</span></span>' + icon('ic_chevron_right') + '</button></div>' +
       '<div class="modal-actions"><button type="button" class="btn btn-tonal" data-action="close-modal">' + esc(S.r('history_cancel')) + '</button></div>';
     showModal(html, {ariaLabel: S.r('history_export_title')});
   }
@@ -1675,6 +1681,16 @@
     downloadFile(S.r('history_export_csv_file_name', S.today()), Store.toCSV(), 'text/csv;charset=utf-8');
     closeModal(true);
     toast(S.r('history_export_csv_done'));
+  }
+
+  function exportHistoryPdf(id) {
+    var entries = Store.getHistory().filter(function (entry) { return !id || entry.id === id; });
+    if (!entries.length) { toast(S.r('history_export_empty')); return; }
+    try {
+      var pdf = S.historyPdf(entries, {title: appName(), version: x('algorithm'), unknown: x('unknownVersion'), note: x('pdfNote')});
+      downloadFile('history-' + S.today() + '.pdf', pdf, 'application/pdf');
+      closeModal(true);
+    } catch (e) { toast(x('pdfError')); }
   }
 
   function confirmClearHistory() {
@@ -2058,6 +2074,8 @@
         }
         case 'export-json': exportJSONFile(); break;
         case 'export-csv': exportCSVFile(); break;
+        case 'export-pdf': exportHistoryPdf(); break;
+        case 'pdf-history': exportHistoryPdf(actionEl.getAttribute('data-id')); break;
         case 'clear-history': confirmClearHistory(); break;
         case 'confirm-clear': doClearHistory(); break;
         case 'toggle-history': {
