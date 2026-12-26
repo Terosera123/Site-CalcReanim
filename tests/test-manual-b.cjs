@@ -1509,3 +1509,9 @@ if (failures.length) {
   failures.forEach(function (f) { console.error(' - ' + f.name); });
   process.exit(1);
 }
+
+if (sofaScore({pao2: 56, fio2: 28, respSupport: true}) !== 2 ||
+    sofaScore({pao2: 112, fio2: 28, respSupport: false}) !== 0 ||
+    modsScore({pao2: 130.5, fio2: 58}) !== 2) {
+  throw new Error('Exact P/F boundaries must retain the correct SOFA and MODS score');
+}

@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "js/scale-data-b.js": {
-    "mtime": 1798294934.2481802,
-    "seen": 1798295575.660344,
-    "ast_hash": "84f74ab939a0ed429670d677fb49b95d",
+    "mtime": 1798312556.8493745,
+    "seen": 1798312856.7092037,
+    "ast_hash": "635a643417ede8d94a3bd2fb89c70d21",
     "semantic_hash": ""
   },
   "js/scale-data-c.js": {
@@ -96,15 +96,15 @@
     "semantic_hash": ""
   },
   "js/scale-manual-a.js": {
-    "mtime": 1798296210.853371,
-    "seen": 1798296348.2781615,
-    "ast_hash": "22ec7dc6d7710c69f8011557ab11df75",
+    "mtime": 1798312556.8513749,
+    "seen": 1798312856.7092073,
+    "ast_hash": "5613a23de3a2c83f65a40c09a6075c92",
     "semantic_hash": ""
   },
   "js/scale-manual-b.js": {
-    "mtime": 1798295128.6722786,
-    "seen": 1798295575.660348,
-    "ast_hash": "4a6aa43d8fe2d3a4191cddca1b44200c",
+    "mtime": 1798312556.8503747,
+    "seen": 1798312856.7092083,
+    "ast_hash": "b1b9f7e1a83ba5828531de3168ab7fb4",
     "semantic_hash": ""
   },
   "js/scale-manual-c.js": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1798296210.888405,
-    "seen": 1798296348.2781672,
-    "ast_hash": "1ebc397de0233edd50805230b68665ca",
+    "mtime": 1798312556.8548782,
+    "seen": 1798312856.709213,
+    "ast_hash": "582335465c23fddc3de69d6e84d5bc45",
     "semantic_hash": ""
   },
   "tests/_load.cjs": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "tests/test-data-b.cjs": {
-    "mtime": 1798294934.2591965,
-    "seen": 1798295575.6603613,
-    "ast_hash": "3a0edb516a8103b35688752b9ccd97be",
+    "mtime": 1798312556.8533747,
+    "seen": 1798312856.7092211,
+    "ast_hash": "8744e4d4e90ff52c89ac5daab50394f2",
     "semantic_hash": ""
   },
   "tests/test-data-c.cjs": {
@@ -198,15 +198,15 @@
     "semantic_hash": ""
   },
   "tests/test-manual-a.cjs": {
-    "mtime": 1798296261.1996872,
-    "seen": 1798296348.2781775,
-    "ast_hash": "568b23e1cf2198d61cf6c6b35cfe41e6",
+    "mtime": 1798312556.8543744,
+    "seen": 1798312856.7092242,
+    "ast_hash": "03a1fc0179312c3a611b14f38c6d04fd",
     "semantic_hash": ""
   },
   "tests/test-manual-b.cjs": {
-    "mtime": 1798295128.6732836,
-    "seen": 1798295575.6603649,
-    "ast_hash": "46837886543ed8efa99089de9a818542",
+    "mtime": 1798312556.8548782,
+    "seen": 1798312856.7092252,
+    "ast_hash": "e9ac415b798c796fbacd4ec2b031ef70",
     "semantic_hash": ""
   },
   "tests/test-manual-c.cjs": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "CLINICAL_AUDIT.md": {
-    "mtime": 1798296261.2012832,
-    "seen": 1798296348.278198,
-    "ast_hash": "a2d750990c4a8671dca0f1f9f6fb7bbf",
+    "mtime": 1798312595.6881921,
+    "seen": 1798312856.7092457,
+    "ast_hash": "632736d361b86da3e74d454cf3f661df",
     "semantic_hash": ""
   },
   "README.md": {

@@ -1,17 +1,17 @@
 # Graph Report - Site  (2026-12-26)
 
 ## Corpus Check
-- 57 files · ~198,157 words
+- 57 files · ~198,382 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: .webmanifest 1)
 
 ## Summary
-- 639 nodes · 1085 edges · 49 communities (32 shown, 17 thin omitted)
+- 640 nodes · 1086 edges · 48 communities (31 shown, 17 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 40 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3a14f87a`
+- Built from commit: `6fea9ac8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -40,7 +40,7 @@
 - renderHomeResults
 - test-data-b.cjs
 - test-data-a.cjs
-- browser-pwa.mjs
+- ref_path
 - Porting the Android calculators to the website
 - core.js
 - Калькулятор Реаниматолога — веб-версия
@@ -49,7 +49,6 @@
 - modalCloseButton
 - test-policies.cjs
 - scale-data-a.js
-- cdp.mjs
 - JSONException
 - AGENTS.md
 - sw.js
@@ -72,21 +71,21 @@
   CLINICAL_AUDIT.md → js/scale-manual-a.js
 - `check()` --calls--> `evaluateRegistered()`  [EXTRACTED]
   tests/test-data-a.cjs → tests/_load.cjs
-- `expectOutcome()` --calls--> `evaluateRegistered()`  [EXTRACTED]
-  tests/test-manual-a.cjs → tests/_load.cjs
 - `outcome()` --calls--> `evaluateRegistered()`  [EXTRACTED]
   tests/test-data-c.cjs → tests/_load.cjs
 - `evaluate()` --calls--> `evaluateRegistered()`  [EXTRACTED]
   tests/test-manual-c.cjs → tests/_load.cjs
+- `checkOutcome()` --calls--> `evaluateRegistered()`  [EXTRACTED]
+  tests/test-data-b.cjs → tests/_load.cjs
 
 ## Import Cycles
 - None detected.
 
-## Communities (49 total, 17 thin omitted)
+## Communities (48 total, 17 thin omitted)
 
 ### Community 0 - "browser-all-scales.mjs"
-Cohesion: 0.14
-Nodes (16): chrome, errors, evaluate(), fillRequired(), getTarget(), META, MIME, pending (+8 more)
+Cohesion: 0.06
+Nodes (37): chrome, errors, evaluate(), fillRequired(), getTarget(), META, MIME, pending (+29 more)
 
 ### Community 1 - "scale-manual-b.js"
 Cohesion: 0.06
@@ -122,15 +121,15 @@ Nodes (10): extract_aliases(), extract_related(), main(), android_unescape(), ma
 
 ### Community 9 - "test-manual-a.cjs"
 Cohesion: 0.10
-Nodes (16): assert, expectOutcome(), failures, fieldMap(), GCS_EYE, GCS_MOTOR, GCS_VERBAL, idsOf() (+8 more)
+Nodes (15): assert, failures, fieldMap(), GCS_EYE, GCS_MOTOR, GCS_VERBAL, idsOf(), L (+7 more)
 
 ### Community 10 - "icon"
 Cohesion: 0.17
 Nodes (22): currentRouteHash(), footerHTML(), formGroupsHTML(), fromBase(), heroStyle(), icon(), initScaleState(), navigate() (+14 more)
 
 ### Community 11 - "scale-manual-a.js"
-Cohesion: 0.10
-Nodes (9): Исправления после повторной сверки, Находки, меняющие результат или отбор пациента, Неполные/спорные трактовки без ошибки суммы, Результаты проверки клинических трактовок, Статус на 26.12.2026, Что проверено без подтверждённых ошибок подсчёта, choiceIndex(), newsSpo2Scale2() (+1 more)
+Cohesion: 0.09
+Nodes (10): Исправления после повторной сверки, Находки, меняющие результат или отбор пациента, Неполные/спорные трактовки без ошибки суммы, Повторная проверка вычислений, Результаты проверки клинических трактовок, Статус на 26.12.2026, Что проверено без подтверждённых ошибок подсчёта, choiceIndex() (+2 more)
 
 ### Community 12 - "x"
 Cohesion: 0.19
@@ -141,7 +140,7 @@ Cohesion: 0.19
 Nodes (16): applyTheme(), clearAllSearch(), clearHistorySearch(), clearSettingsSearch(), isDarkNow(), refreshSettingsList(), renderSettingsPage(), resetSettingsSelection() (+8 more)
 
 ### Community 14 - "_load.cjs"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (10): fs, only, oracle, path, buildManualValues(), evaluateRegistered(), makeDataValues(), path (+2 more)
 
 ### Community 15 - "search.js"
@@ -176,9 +175,9 @@ Nodes (7): CASES, checkOutcome(), EN_CASES, eq(), failures, same(), TAGS
 Cohesion: 0.20
 Nodes (7): assert, check(), failures, FORMULA_TAGS, ORACLE_CASES, POINT_TAGS, TAGS
 
-### Community 24 - "browser-pwa.mjs"
-Cohesion: 0.14
-Nodes (13): chrome, evaluate(), getTarget(), MIME, pageErrors, pending, profile, ROOT (+5 more)
+### Community 24 - "ref_path"
+Cohesion: 0.33
+Nodes (3): path, {spawnSync}, tests
 
 ### Community 25 - "Porting the Android calculators to the website"
 Cohesion: 0.20
@@ -193,8 +192,8 @@ Cohesion: 0.20
 Nodes (9): Возможности, Дизайн, Запуск, Как это устроено, Калькулятор Реаниматолога — веб-версия, Обновление из Android-проекта, Проверка, Структура (+1 more)
 
 ### Community 28 - "test-registration.cjs"
-Cohesion: 0.14
-Nodes (10): path, {spawnSync}, tests, assert, fs, html, manifest, missing (+2 more)
+Cohesion: 0.22
+Nodes (8): root, assert, fs, html, manifest, missing, path, sw
 
 ### Community 29 - "fieldHTML"
 Cohesion: 0.36
@@ -208,10 +207,6 @@ Nodes (7): confirmClearHistory(), modalCloseButton(), openChangelog(), openExpor
 Cohesion: 0.18
 Nodes (8): assert, context, fs, html, path, root, sw, vm
 
-### Community 34 - "cdp.mjs"
-Cohesion: 0.20
-Nodes (8): [cmd, ...args], evalExpr(), list, pending, send(), target, [vpW, vpH], ws
-
 ## Knowledge Gaps
 - **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -221,7 +216,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `evaluateRegistered()` connect `_load.cjs` to `test-manual-b.cjs`, `test-data-d.cjs`, `test-manual-a.cjs`, `test-manual-c.cjs`, `test-data-c.cjs`, `test-data-b.cjs`, `test-data-a.cjs`?**
   _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `browser-all-scales.mjs` be split into smaller, more focused modules?**
-  _Cohesion score 0.14035087719298245 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05585106382978723 - nodes in this community are weakly interconnected._
 - **Why does `loadFiles()` connect `loadFiles` to `test-data-d.cjs`, `test-manual-a.cjs`, `_load.cjs`, `test-manual-c.cjs`, `test-data-c.cjs`, `test-data-b.cjs`, `test-data-a.cjs`, `test-registration.cjs`?**
   _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Should `scale-manual-b.js` be split into smaller, more focused modules?**

@@ -866,6 +866,8 @@ test('NEWS 2: heart rate boundaries', function () {
 });
 
 test('NEWS 2: temperature boundaries', function () {
+  const fahrenheitCutoff = 100.4 * (5 / 9) - 32 * (5 / 9);
+  assert.strictEqual(evaluateRegistered('news2', newsOverrides({temperature: fahrenheitCutoff})).scoreValue, 0);
   const cases = [
     [25.0, 3], [35.0, 3], [35.1, 1], [36.0, 1], [36.1, 0], [38.0, 0],
     [38.1, 1], [39.0, 1], [39.1, 2], [45.0, 2]

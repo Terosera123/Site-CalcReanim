@@ -350,6 +350,8 @@
   }
 
   function newsTemperatureScore(temp) {
+    // Fahrenheit conversion can shift a cutoff by a few binary digits.
+    temp -= 1e-9;
     if (temp <= 35.0) return 3;
     if (temp <= 36.0) return 1;
     if (temp <= 38.0) return 0;

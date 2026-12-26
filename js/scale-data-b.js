@@ -35,13 +35,15 @@
     var ratio = current / base;
     var rise = current - base;
     // KDIGO: +26.5 µmol/L applies only within 48 h; the 1.5× threshold within 7 days.
-    var acuteRise = (within48Hours && rise >= 26.5) || (within7Days && ratio >= 1.5);
+    // Tolerance for binary arithmetic only, far smaller than input precision.
+    var scoreEpsilon = 1e-9;
+    var acuteRise = (within48Hours && rise + scoreEpsilon >= 26.5) || (within7Days && ratio + scoreEpsilon >= 1.5);
 
     var creatinineStage = 0;
     if (rrt || pediatricStage3 ||
-        (within7Days && (ratio >= 3.0 || (current >= 353.6 && acuteRise)))) {
+        (within7Days && (ratio + scoreEpsilon >= 3.0 || (current + scoreEpsilon >= 353.6 && acuteRise)))) {
       creatinineStage = 3;
-    } else if (within7Days && ratio >= 2.0) {
+    } else if (within7Days && ratio + scoreEpsilon >= 2.0) {
       creatinineStage = 2;
     } else if (acuteRise) {
       creatinineStage = 1;

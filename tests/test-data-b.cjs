@@ -267,6 +267,12 @@ const CASES = [
 console.log('branch cases: ' + CASES.length + ' across ' + TAGS.length + ' tags (Java ScaleSpec oracle)');
 for (const c of CASES) test(c.id, () => checkOutcome(c));
 
+
+test('KDIGO counts an exact decimal rise of 26.5 µmol/L', () => {
+  eq(evaluateRegistered('kdigo', {base:101.7, cr:128.2, window:0}).score, 'ОПП: стадия 1');
+  eq(evaluateRegistered('kdigo', {base:101.7, cr:128.1, window:0}).score, 'ОПП: критериев нет');
+});
+
 test('KDIGO uses the explicit rise interval for every creatinine criterion', () => {
   const chronic = evaluateRegistered('kdigo', {base:100, cr:400, window:2});
   eq(chronic.score, 'ОПП: критериев нет');

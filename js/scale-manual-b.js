@@ -505,7 +505,7 @@
   // ==================================================================== SOFA
 
   function sofaRespiratoryScore(pao2, fio2, support) {
-    var ratio = pao2 / (fio2 / 100.0);
+    var ratio = (pao2 * 100.0) / fio2;
     if (ratio < 100) return support ? 4 : 2;
     if (ratio < 200) return support ? 3 : 2;
     if (ratio < 300) return 2;
@@ -732,7 +732,7 @@
   // ==================================================================== MODS
 
   function modsRespiratoryScore(pao2, fio2) {
-    var ratio = pao2 / (fio2 / 100.0);
+    var ratio = (pao2 * 100.0) / fio2;
     if (ratio > 300) return 0;
     if (ratio > 225) return 1;
     if (ratio > 150) return 2;
