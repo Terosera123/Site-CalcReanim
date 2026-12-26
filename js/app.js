@@ -989,15 +989,14 @@
     }).join('');
   }
 
-  function sourceHTML(def) {
+  function sourceHTML(def, forPrint) {
     var src = def.source || '';
     var parts = '<div class="source-block">';
     if (src) parts += '<p class="source-text">' + esc(S.r('score_source_prefix', src)) + '</p>';
     parts += '<p class="source-disclaimer">' + esc(S.r('score_disclaimer')) + '</p>';
     var subject = S.r('score_feedback_subject', def.meta.title);
-    parts += '<a class="feedback-link" href="mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '">' +
-      esc(S.r('score_feedback_link')) + '</a></div>';
-    return parts;
+    if (!forPrint) parts += '<a class="feedback-link" href="mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '">' + esc(S.r('score_feedback_link')) + '</a>';
+    return parts + '</div>';
   }
 
   function relatedFor(tag) {
@@ -1275,8 +1274,8 @@
       state.scale.fields.map(function (f) {
         if (!data || !Object.prototype.hasOwnProperty.call(data.numbers, f.id) && !Object.prototype.hasOwnProperty.call(data.choices, f.id)) return '';
         var value = f.type === 'number' ? data.display[f.id] + ' ' + (f.units ? unitFor(f, {unitIndex: state.scale.resultUnitIndex}).label || '' : '') : f.type === 'choice' ? f.options[data.choices[f.id]] : String(data.choices[f.id]);
-        return '<p>' + esc(f.label || f.id) + ': ' + esc(value) + '</p>';
-      }).join('') + '<hr><div>' + newline(S.outcomeBody(state.scale.result)) + '</div>' + sourceHTML(state.scale.def);
+        return '<p>' + esc(String(f.label || f.id).replace(/[\s:：]+$/, '')) + ': ' + esc(value) + '</p>';
+      }).join('') + '<hr><div>' + newline(S.outcomeBody(state.scale.result)) + '</div>' + sourceHTML(state.scale.def, true);
     document.body.appendChild(report); window.print();
   }
 
@@ -2288,16 +2287,17 @@
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !/[?&]nosw=1(?:&|$)/.test(location.search)) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').then(function (registration) {
+        var updateRequested = false;
         function offerUpdate() {
           if (!registration.waiting) return;
           var button = document.getElementById('update-button');
           if (!button) { button = document.createElement('button'); button.id = 'update-button'; button.className = 'btn btn-primary update-button'; document.body.appendChild(button); }
           button.textContent = x('updateReady');
-          button.onclick = function () { saveDraft(); registration.waiting.postMessage({type: 'APPLY_UPDATE'}); };
+          button.onclick = function () { saveDraft(); updateRequested = true; if (registration.waiting) registration.waiting.postMessage({type: 'APPLY_UPDATE'}); };
         }
         offerUpdate();
         registration.addEventListener('updatefound', function () { var worker = registration.installing; if (worker) worker.addEventListener('statechange', function () { if (worker.state === 'installed') { if (navigator.serviceWorker.controller) offerUpdate(); else toast(x('offlineReady')); } }); });
-        navigator.serviceWorker.addEventListener('controllerchange', function () { saveDraft(); location.reload(); });
+        navigator.serviceWorker.addEventListener('controllerchange', function () { if (updateRequested) { saveDraft(); location.reload(); } });
       }).catch(function () {});
     });
   }

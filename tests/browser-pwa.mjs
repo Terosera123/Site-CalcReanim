@@ -91,6 +91,9 @@ try {
   await send('Page.reload', {ignoreCache: false});
   ok(await waitFor(`!!document.querySelector('.home-title')`), 'home after install reload');
   ok(await waitFor(`!!navigator.serviceWorker.controller`, 5000), 'page is controlled by the service worker');
+  await evaluate(`window.__reloadSentinel = true; navigator.serviceWorker.dispatchEvent(new Event('controllerchange'));`);
+  await sleep(500);
+  ok(await evaluate(`window.__reloadSentinel === true`), 'background controller change does not reload the page');
   const cached = await evaluate(`caches.keys().then(async keys => { let n=0; for (const k of keys) n += (await (await caches.open(k)).keys()).length; return {keys, n}; })`);
   ok(cached.n >= 20, 'all assets are precached (' + cached.n + ')');
 

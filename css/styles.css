@@ -1713,8 +1713,13 @@ body.modal-open { overflow: hidden; }
   #result-region { grid-column:2; position:sticky; top:24px; }
 }
 @media print {
+  html, body { min-height:0 !important; height:auto !important; min-width:0 !important; margin:0 !important; padding:0 !important; background:white !important; color:black !important; }
   body > * { display:none !important; }
-  body > #print-report { display:block !important; color:black; background:white; font:12pt/1.5 sans-serif; }
-  #print-report a { color:black; }
-  @page { margin:18mm; }
+  body > #print-report { display:block !important; color:black; background:white; font:11pt/1.35 sans-serif; overflow-wrap:anywhere; }
+  #print-report h1 { margin:0 0 10pt; font-size:17pt; }
+  #print-report p { margin:0 0 5pt; }
+  #print-report .source-block { margin:10pt 0 0; }
+  #print-report .source-text, #print-report .source-disclaimer { color:black; font:9pt/1.3 sans-serif; }
+  #print-report a, #print-report button { display:none !important; }
+  @page { size:A4; margin:15mm; }
 }

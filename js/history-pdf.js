@@ -77,8 +77,15 @@
       });
       y += 14;
     }
-    entries.forEach(function (entry) {
-      finishPage(); startPage();
+    startPage();
+    entries.forEach(function (entry, index) {
+      // Keep a heading with its metadata and the start of its result.
+      if (index && y + LINE * 7 > HEIGHT - MARGIN) { finishPage(); startPage(); }
+      else if (index) {
+        y += 14;
+        ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(MARGIN, y); ctx.lineTo(WIDTH - MARGIN, y); ctx.stroke();
+        y += 24;
+      }
       paragraph(entry.scale || labels.title, true);
       paragraph(window.Shkala.formatDate(entry.time, true));
       paragraph(labels.version + ': ' + (entry.calculationVersion || labels.unknown));

@@ -407,7 +407,7 @@ try {
     }
     const pdf = await readDownloadedPdf();
     ok(pdf.subarray(0, 8).toString() === '%PDF-1.4', 'download is a real PDF');
-    ok((pdf.toString('latin1').match(/\/Type \/Page\b/g) || []).length === 2, 'history PDF includes both saved records');
+    ok((pdf.toString('latin1').match(/\/Type \/Page\b/g) || []).length === 1, 'two short records share one PDF page');
     fs.writeFileSync(path.join(pdfDir, 'history.pdf'), pdf);
     await click('.history-card [data-action="pdf-history"]');
     const singlePdf = await readDownloadedPdf();
@@ -585,6 +585,30 @@ try {
     ok(Math.abs(shell.w - 1100) < 2, 'desktop shell is 1100px wide, got ' + shell.w);
     ok(Math.abs((shell.left + shell.right) / 2 - 640) < 2, 'desktop shell centered');
     await shot('11-desktop-home');
+  });
+
+  await step('BMI print is one clean page on desktop and mobile', async () => {
+    await goHash('#/scale/bmi');
+    await waitFor(`!!document.querySelector('#f-bmi-age')`, 'BMI form');
+    await setValue('#f-bmi-age', '30');
+    await setValue('#f-bmi-height', '170');
+    await setValue('#f-bmi-weight', '70');
+    await click('.btn-calculate');
+    await waitFor(`!!document.querySelector('.result-score')`, 'BMI result');
+    await evaluate('window.print = function () {}');
+    await click('[data-action="print-report"]');
+    ok(!(await textOf('#print-report')).includes('::'), 'labels have a single colon');
+    ok((await count('#print-report a, #print-report button')) === 0, 'printed source has no links or buttons');
+    ok((await textOf('#print-report')).includes('Источник:'), 'printed source is retained');
+    const pdfDir = path.join(ROOT, 'tmp', 'pdfs');
+    fs.mkdirSync(pdfDir, {recursive:true});
+    for (const width of [1280, 390]) {
+      await send('Emulation.setDeviceMetricsOverride', {width, height:900, deviceScaleFactor:1, mobile:width < 600});
+      const printed = await send('Page.printToPDF', {preferCSSPageSize:true, displayHeaderFooter:false});
+      const bytes = Buffer.from(printed.data, 'base64');
+      ok((bytes.toString('latin1').match(/\/Type \/Page\b/g) || []).length === 1, 'BMI prints on one page at width ' + width);
+      fs.writeFileSync(path.join(pdfDir, 'bmi-print-' + width + '.pdf'), bytes);
+    }
   });
 
   ok(pageErrors.length === 0, 'no uncaught page errors: ' + pageErrors.join(' | '));
