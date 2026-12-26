@@ -90,19 +90,27 @@ const ORACLE_CASES = [
   ["abg norm_highbicarb", "abg", {"ph":7.4,"pco2":40,"hco3":28},
     {"score":"pH в норме, HCO₃⁻ повышен","interpretation":"","recommendation":"Искать компенсированный метаболический алкалоз или хроническую гиперкапнию.","details":[],"level":0,"scoreValue":null}],
   ["abg be_path", "abg", {"ph":7.3,"pco2":30,"be":-12},
-    {"score":"Метаболический ацидоз","interpretation":"","recommendation":"Уточнить анионный промежуток: при высоком искать лактат, кетоны, уремию, токсины; при нормальном — потери бикарбоната и хлоридную нагрузку.","details":["HCO₃⁻ рассчитан по BE: 12,0 ммоль/л (24 + BE)","Ожидаемое pCO₂ по Winter: 26 ± 2 мм рт. ст. (факт 30)","pCO₂ выше ожидаемого: компенсация неполная или присоединяется респираторный ацидоз"],"level":2,"scoreValue":null}],
+    {"score":"Метаболический ацидоз","interpretation":"","recommendation":"Уточнить анионный промежуток: при высоком искать лактат, кетоны, уремию, токсины; при нормальном — потери бикарбоната и хлоридную нагрузку.","details":["HCO₃⁻ рассчитан по pH и pCO₂ (уравнение Гендерсона–Хассельбаля): 14,3 ммоль/л","BE: -12,0 ммоль/л — метаболический ацидоз (норма от −2 до +2)","Ожидаемое pCO₂ по Winter: 29 ± 2 мм рт. ст. (факт 30)"],"level":2,"scoreValue":null}],
+  ["abg be_acidemia_hh", "abg", {"ph":7.2,"pco2":60,"be":-5.38},
+    {"score":"Смешанный ацидоз: респираторный и метаболический","interpretation":"","recommendation":"Искать обе причины одновременно: гиповентиляцию (угнетение дыхания, обструкция, усталость) и накопление кислот (лактат, кетоны, уремия, токсины).","details":["HCO₃⁻ рассчитан по pH и pCO₂ (уравнение Гендерсона–Хассельбаля): 22,7 ммоль/л","BE: -5,4 ммоль/л — метаболический ацидоз (норма от −2 до +2)","Ожидаемый HCO₃⁻: при остром — 26,0, при хроническом — 31,0 (факт 22,7)"],"level":2,"scoreValue":null}],
+  ["abg borderline_compensation", "abg", {"ph":7.34,"pco2":46,"be":0},
+    {"score":"Респираторный ацидоз","interpretation":"","recommendation":"Оценить вентиляцию: причину гиповентиляции, работу дыхания и необходимость респираторной поддержки.","details":["HCO₃⁻ рассчитан по pH и pCO₂ (уравнение Гендерсона–Хассельбаля): 24,0 ммоль/л","BE: 0,0 ммоль/л — метаболический компонент в норме (норма от −2 до +2)","Ожидаемый HCO₃⁻: при остром — 24,6, при хроническом — 26,1 (факт 24,0)"],"level":2,"scoreValue":null}],
+  ["abg compensation_tolerance_boundary", "abg", {"ph":7.25,"pco2":60,"hco3":24},
+    {"score":"Респираторный ацидоз","interpretation":"","recommendation":"Оценить вентиляцию: причину гиповентиляции, работу дыхания и необходимость респираторной поддержки.","details":["Ожидаемый HCO₃⁻: при остром — 26,0, при хроническом — 31,0 (факт 24,0)"],"level":2,"scoreValue":null}],
+  ["abg compensation_tolerance_exceeded", "abg", {"ph":7.25,"pco2":60,"hco3":23.9},
+    {"score":"Смешанный ацидоз: респираторный и метаболический","interpretation":"","recommendation":"Искать обе причины одновременно: гиповентиляцию (угнетение дыхания, обструкция, усталость) и накопление кислот (лактат, кетоны, уремия, токсины).","details":["Ожидаемый HCO₃⁻: при остром — 26,0, при хроническом — 31,0 (факт 23,9)"],"level":2,"scoreValue":null}],
   ["abg be_normal", "abg", {"ph":7.4,"pco2":40,"hco3":24,"be":6},
-    {"score":"КЩС в пределах нормы","interpretation":"","recommendation":"Показатели КЩС в норме.","details":["BE: 6,0 ммоль/л — метаболический алкалоз (норма от −2 до +2)"],"level":0,"scoreValue":null}],
+    {"score":"Несогласованные показатели КЩС","interpretation":"","recommendation":"Перепроверить показатели и оценить КЩС в динамике.","details":["BE: 6,0 ммоль/л — метаболический алкалоз (норма от −2 до +2)","HCO₃⁻ и BE не согласуются — перепроверить показатели."],"level":2,"scoreValue":null}],
   ["abg be_mismatch", "abg", {"ph":7.4,"pco2":40,"hco3":30,"be":-5},
-    {"score":"pH в норме, HCO₃⁻ повышен","interpretation":"","recommendation":"Искать компенсированный метаболический алкалоз или хроническую гиперкапнию.","details":["BE: -5,0 ммоль/л — метаболический ацидоз (норма от −2 до +2)","HCO₃⁻ и BE указывают в разные стороны — перепроверить показатели."],"level":0,"scoreValue":null}],
+    {"score":"Несогласованные показатели КЩС","interpretation":"","recommendation":"Перепроверить показатели и оценить КЩС в динамике.","details":["BE: -5,0 ммоль/л — метаболический ацидоз (норма от −2 до +2)","HCO₃⁻ и BE не согласуются — перепроверить показатели."],"level":2,"scoreValue":null}],
   ["abg be_boundary_neg", "abg", {"ph":7.4,"pco2":40,"hco3":24,"be":-2},
     {"score":"КЩС в пределах нормы","interpretation":"","recommendation":"Показатели КЩС в норме.","details":["BE: -2,0 ммоль/л — метаболический компонент в норме (норма от −2 до +2)"],"level":0,"scoreValue":null}],
   ["abg be_boundary_pos", "abg", {"ph":7.4,"pco2":40,"hco3":24,"be":2},
     {"score":"КЩС в пределах нормы","interpretation":"","recommendation":"Показатели КЩС в норме.","details":["BE: 2,0 ммоль/л — метаболический компонент в норме (норма от −2 до +2)"],"level":0,"scoreValue":null}],
   ["abg be_below", "abg", {"ph":7.4,"pco2":40,"hco3":24,"be":-2.1},
-    {"score":"КЩС в пределах нормы","interpretation":"","recommendation":"Показатели КЩС в норме.","details":["BE: -2,1 ммоль/л — метаболический ацидоз (норма от −2 до +2)"],"level":0,"scoreValue":null}],
+    {"score":"Несогласованные показатели КЩС","interpretation":"","recommendation":"Перепроверить показатели и оценить КЩС в динамике.","details":["BE: -2,1 ммоль/л — метаболический ацидоз (норма от −2 до +2)","HCO₃⁻ и BE не согласуются — перепроверить показатели."],"level":2,"scoreValue":null}],
   ["abg be_above", "abg", {"ph":7.4,"pco2":40,"hco3":24,"be":2.1},
-    {"score":"КЩС в пределах нормы","interpretation":"","recommendation":"Показатели КЩС в норме.","details":["BE: 2,1 ммоль/л — метаболический алкалоз (норма от −2 до +2)"],"level":0,"scoreValue":null}],
+    {"score":"Несогласованные показатели КЩС","interpretation":"","recommendation":"Перепроверить показатели и оценить КЩС в динамике.","details":["BE: 2,1 ммоль/л — метаболический алкалоз (норма от −2 до +2)","HCO₃⁻ и BE не согласуются — перепроверить показатели."],"level":2,"scoreValue":null}],
   ["abg ag_high", "abg", {"ph":7.2,"pco2":30,"hco3":12,"na":140,"cl":100},
     {"score":"Метаболический ацидоз","interpretation":"Повышенный анионный промежуток","recommendation":"Уточнить анионный промежуток: при высоком искать лактат, кетоны, уремию, токсины; при нормальном — потери бикарбоната и хлоридную нагрузку.","details":["Анионный промежуток: 28 ммоль/л (норма 8–12)","Дельта-отношение: 1,33 (< 0,4 — только нормальный промежуток; 0,4–1 — смешанный ацидоз; 1–2 — чистый высокий промежуток; > 2 — присоединяется метаболический алкалоз)","Ожидаемое pCO₂ по Winter: 26 ± 2 мм рт. ст. (факт 30)","pCO₂ выше ожидаемого: компенсация неполная или присоединяется респираторный ацидоз"],"level":2,"scoreValue":null}],
   ["abg ag_exact12", "abg", {"ph":7.4,"pco2":40,"hco3":24,"na":136,"cl":100},
@@ -144,7 +152,7 @@ const ORACLE_CASES = [
   ["abg rounding", "abg", {"ph":6.18,"pco2":140.5,"hco3":38.3,"lactate":36.7},
     {"score":"Респираторный ацидоз","interpretation":"Гиперлактатемия","recommendation":"Оценить вентиляцию: причину гиповентиляции, работу дыхания и необходимость респираторной поддержки.","details":["Ожидаемый HCO₃⁻: при остром — 34,1, при хроническом — 59,2 (факт 38,3)","Лактат 36,7 ммоль/л — выше нормы 2,0"],"level":3,"scoreValue":null}],
   ["abg negzero", "abg", {"ph":7.96,"pco2":69.6,"hco3":29.4,"be":-19.9,"na":128,"cl":99,"alb":13,"pao2":310},
-    {"score":"Метаболический алкалоз","interpretation":"Низкий анионный промежуток","recommendation":"Оценить потери хлора и калия, объём внеклеточной жидкости и диуретики.","details":["BE: -19,9 ммоль/л — метаболический ацидоз (норма от −2 до +2)","HCO₃⁻ и BE указывают в разные стороны — перепроверить показатели.","Анионный промежуток: -0 ммоль/л (с поправкой на альбумин 13 г/л / 1,3 г/дл — 6)","Ожидаемое pCO₂ при метаболическом алкалозе: 42 ± 2 мм рт. ст. (факт 70)"],"level":3,"scoreValue":null}],
+    {"score":"Несогласованные показатели КЩС","interpretation":"Низкий анионный промежуток","recommendation":"Перепроверить показатели и оценить КЩС в динамике.","details":["BE: -19,9 ммоль/л — метаболический ацидоз (норма от −2 до +2)","HCO₃⁻ и BE не согласуются — перепроверить показатели.","Анионный промежуток: -0 ммоль/л (с поправкой на альбумин 13 г/л / 1,3 г/дл — 6)","Ожидаемое pCO₂ при метаболическом алкалозе: 42 ± 2 мм рт. ст. (факт 70)"],"level":3,"scoreValue":null}],
   ["abg pco2_45", "abg", {"ph":7.4,"pco2":45,"hco3":24},
     {"score":"КЩС в пределах нормы","interpretation":"","recommendation":"Показатели КЩС в норме.","details":[],"level":0,"scoreValue":null}],
   ["abg pco2_451", "abg", {"ph":7.4,"pco2":45.1,"hco3":24},
@@ -168,7 +176,7 @@ const ORACLE_CASES = [
   ["abg ag_high_normhco3", "abg", {"ph":7.4,"pco2":40,"hco3":24,"na":140,"cl":100},
     {"score":"КЩС в пределах нормы","interpretation":"Повышенный анионный промежуток","recommendation":"КЩС в норме, но есть сопутствующие изменения — оценить их и устранить причину.","details":["Анионный промежуток: 16 ммоль/л (норма 8–12)"],"level":0,"scoreValue":null}],
   ["abg be_mismatch_other", "abg", {"ph":7.4,"pco2":40,"hco3":20,"be":5},
-    {"score":"pH в норме, HCO₃⁻ снижен","interpretation":"","recommendation":"Оценить, не компенсируется ли метаболический ацидоз дыханием.","details":["BE: 5,0 ммоль/л — метаболический алкалоз (норма от −2 до +2)","HCO₃⁻ и BE указывают в разные стороны — перепроверить показатели.","Ожидаемое pCO₂ по Winter: 38 ± 2 мм рт. ст. (факт 40)"],"level":0,"scoreValue":null}],
+    {"score":"Несогласованные показатели КЩС","interpretation":"","recommendation":"Перепроверить показатели и оценить КЩС в динамике.","details":["BE: 5,0 ммоль/л — метаболический алкалоз (норма от −2 до +2)","HCO₃⁻ и BE не согласуются — перепроверить показатели.","Ожидаемое pCO₂ по Winter: 38 ± 2 мм рт. ст. (факт 40)"],"level":2,"scoreValue":null}],
   ["abg lowbicarb_alkalemia", "abg", {"ph":7.5,"pco2":40,"hco3":20},
     {"score":"Алкалемия без явного первичного нарушения","interpretation":"","recommendation":"Перепроверить показатели и оценить КЩС в динамике.","details":[],"level":2,"scoreValue":null}],
   ["abg fio2_zero", "abg", {"ph":7.4,"pco2":40,"hco3":24,"pao2":60,"fio2":0},
@@ -282,9 +290,9 @@ const ORACLE_CASES = [
   ["wfns g15_d1", "wfns", {"gcs":15,"deficit":1},
     {"score":"WFNS: вне классификации","interpretation":"ШКГ 15 с очаговым дефицитом в WFNS не описана","recommendation":"Ориентироваться на ШКГ, клинику и данные визуализации; сроки выключения аневризмы обсудить с нейрохирургом.","details":[],"level":1,"scoreValue":null}],
   ["wfns g14_4", "wfns", {"gcs":14.4,"deficit":0},
-    {"score":"WFNS: II","interpretation":"ШКГ 14, без очагового дефицита","recommendation":"Хороший прогноз при раннем вмешательстве; обсудить сроки выключения аневризмы.","details":[],"level":1,"scoreValue":null}],
+    {"score":"Расчёт недоступен","interpretation":"Введите целые значения для баллов и частоты дыхания.","recommendation":"","details":[],"level":2,"scoreValue":null}],
   ["wfns g14_5", "wfns", {"gcs":14.5,"deficit":0},
-    {"score":"WFNS: I","interpretation":"ШКГ 15, без очагового дефицита","recommendation":"Хороший прогноз при раннем вмешательстве; обсудить сроки выключения аневризмы.","details":[],"level":1,"scoreValue":null}],
+    {"score":"Расчёт недоступен","interpretation":"Введите целые значения для баллов и частоты дыхания.","recommendation":"","details":[],"level":2,"scoreValue":null}],
 
   // --- rotterdam ---
   ["rotterdam best", "rotterdam", {"epidural":1},
@@ -321,28 +329,28 @@ const ORACLE_CASES = [
     {"score":"RSBI: 19,8","interpretation":"Благоприятный прогноз успешного отлучения","recommendation":"Провести пробу спонтанного дыхания и оценить кашлевой рефлекс, секрецию и газообмен.","details":["RSBI = ЧД / ДО = 9 / 0,48 л = 19,8","Оценка корректна на спонтанном дыхании (T-образный коннектор или низкое давление поддержки)."],"level":0,"scoreValue":null}],
 
   // --- rox ---
-  ["rox baseline", "rox", {},
-    {"score":"ROX: 142,86","interpretation":"Высокая вероятность успеха","recommendation":"Продолжить высокопоточную терапию и переоценить через 6–12 часов.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":0,"scoreValue":null}],
-  ["rox j95_50_25", "rox", {"spo2":95,"fio2":50,"rr":25},
-    {"score":"ROX: 7,60","interpretation":"Высокая вероятность успеха","recommendation":"Продолжить высокопоточную терапию и переоценить через 6–12 часов.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":0,"scoreValue":null}],
-  ["rox j88_100_35", "rox", {"spo2":88,"fio2":100,"rr":35},
-    {"score":"ROX: 2,51","interpretation":"Высокий риск неудачи","recommendation":"Обсудить эскалацию респираторной поддержки; не откладывать интубацию при нарастании работы дыхания.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":3,"scoreValue":null}],
-  ["rox b488", "rox", {"spo2":61,"fio2":50,"rr":25},
-    {"score":"ROX: 4,88","interpretation":"Высокая вероятность успеха","recommendation":"Продолжить высокопоточную терапию и переоценить через 6–12 часов.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":0,"scoreValue":null}],
-  ["rox b480", "rox", {"spo2":60,"fio2":50,"rr":25},
-    {"score":"ROX: 4,80","interpretation":"Промежуточная зона","recommendation":"Переоценить через 1–2 часа; при ухудшении обсудить переход на НИВЛ или интубацию.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":2,"scoreValue":null}],
-  ["rox b385", "rox", {"spo2":77,"fio2":50,"rr":40},
-    {"score":"ROX: 3,85","interpretation":"Промежуточная зона","recommendation":"Переоценить через 1–2 часа; при ухудшении обсудить переход на НИВЛ или интубацию.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":2,"scoreValue":null}],
-  ["rox b380", "rox", {"spo2":76,"fio2":50,"rr":40},
-    {"score":"ROX: 3,80","interpretation":"Высокий риск неудачи","recommendation":"Обсудить эскалацию респираторной поддержки; не откладывать интубацию при нарастании работы дыхания.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":3,"scoreValue":null}],
-  ["rox b390", "rox", {"spo2":78,"fio2":50,"rr":40},
-    {"score":"ROX: 3,90","interpretation":"Промежуточная зона","recommendation":"Переоценить через 1–2 часа; при ухудшении обсудить переход на НИВЛ или интубацию.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":2,"scoreValue":null}],
-  ["rox round1", "rox", {"spo2":48.8,"fio2":40,"rr":80},
-    {"score":"ROX: 1,53","interpretation":"Высокий риск неудачи","recommendation":"Обсудить эскалацию респираторной поддержки; не откладывать интубацию при нарастании работы дыхания.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":3,"scoreValue":null}],
-  ["rox round2", "rox", {"spo2":61,"fio2":50,"rr":80},
-    {"score":"ROX: 1,53","interpretation":"Высокий риск неудачи","recommendation":"Обсудить эскалацию респираторной поддержки; не откладывать интубацию при нарастании работы дыхания.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":3,"scoreValue":null}],
-  ["rox round3", "rox", {"spo2":78,"fio2":100,"rr":80},
-    {"score":"ROX: 0,98","interpretation":"Высокий риск неудачи","recommendation":"Обсудить эскалацию респираторной поддержки; не откладывать интубацию при нарастании работы дыхания.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии."],"level":3,"scoreValue":null}],
+  ["rox baseline", "rox", {"time":2},
+    {"score":"ROX: 142,86","interpretation":"Высокая вероятность успеха","recommendation":"Продолжить высокопоточную терапию и оценивать ROX в динамике; при ухудшении пересмотреть респираторную поддержку.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":0,"scoreValue":null}],
+  ["rox j95_50_25", "rox", {"time":2,"spo2":95,"fio2":50,"rr":25},
+    {"score":"ROX: 7,60","interpretation":"Высокая вероятность успеха","recommendation":"Продолжить высокопоточную терапию и оценивать ROX в динамике; при ухудшении пересмотреть респираторную поддержку.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":0,"scoreValue":null}],
+  ["rox j88_100_35", "rox", {"time":2,"spo2":88,"fio2":100,"rr":35},
+    {"score":"ROX: 2,51","interpretation":"Высокий риск неудачи","recommendation":"Обсудить эскалацию респираторной поддержки; не откладывать интубацию при нарастании работы дыхания.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":3,"scoreValue":null}],
+  ["rox b488", "rox", {"time":2,"spo2":61,"fio2":50,"rr":25},
+    {"score":"ROX: 4,88","interpretation":"Высокая вероятность успеха","recommendation":"Продолжить высокопоточную терапию и оценивать ROX в динамике; при ухудшении пересмотреть респираторную поддержку.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":0,"scoreValue":null}],
+  ["rox b480", "rox", {"time":2,"spo2":60,"fio2":50,"rr":25},
+    {"score":"ROX: 4,80","interpretation":"Промежуточная зона","recommendation":"Переоценить через 1–2 часа; при ухудшении обсудить переход на НИВЛ или интубацию.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":2,"scoreValue":null}],
+  ["rox b385", "rox", {"time":2,"spo2":77,"fio2":50,"rr":40},
+    {"score":"ROX: 3,85","interpretation":"Промежуточная зона","recommendation":"Переоценить через 1–2 часа; при ухудшении обсудить переход на НИВЛ или интубацию.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":2,"scoreValue":null}],
+  ["rox b380", "rox", {"time":2,"spo2":76,"fio2":50,"rr":40},
+    {"score":"ROX: 3,80","interpretation":"Высокий риск неудачи","recommendation":"Обсудить эскалацию респираторной поддержки; не откладывать интубацию при нарастании работы дыхания.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":3,"scoreValue":null}],
+  ["rox b390", "rox", {"time":2,"spo2":78,"fio2":50,"rr":40},
+    {"score":"ROX: 3,90","interpretation":"Промежуточная зона","recommendation":"Переоценить через 1–2 часа; при ухудшении обсудить переход на НИВЛ или интубацию.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":2,"scoreValue":null}],
+  ["rox round1", "rox", {"time":2,"spo2":48.8,"fio2":40,"rr":80},
+    {"score":"ROX: 1,53","interpretation":"Высокий риск неудачи","recommendation":"Обсудить эскалацию респираторной поддержки; не откладывать интубацию при нарастании работы дыхания.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":3,"scoreValue":null}],
+  ["rox round2", "rox", {"time":2,"spo2":61,"fio2":50,"rr":80},
+    {"score":"ROX: 1,53","interpretation":"Высокий риск неудачи","recommendation":"Обсудить эскалацию респираторной поддержки; не откладывать интубацию при нарастании работы дыхания.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":3,"scoreValue":null}],
+  ["rox round3", "rox", {"time":2,"spo2":78,"fio2":100,"rr":80},
+    {"score":"ROX: 0,98","interpretation":"Высокий риск неудачи","recommendation":"Обсудить эскалацию респираторной поддержки; не откладывать интубацию при нарастании работы дыхания.","details":["ROX = (SpO₂ / FiO₂) / ЧД","Время от начала HFNC: 12 ч. Порог неудачи: ROX < 3,85; успех: ROX ≥ 4,88."],"level":3,"scoreValue":null}],
 
   // --- hacor ---
   ["hacor baseline", "hacor", {},
@@ -356,17 +364,17 @@ const ORACLE_CASES = [
 
   // --- apgar ---
   ["apgar s0", "apgar", {},
-    {"score":"Сумма баллов: 0","interpretation":"Тяжёлое угнетение","recommendation":"Реанимация новорождённого по протоколу: вентиляция, оксигенация, при необходимости — непрямой массаж сердца.","details":["Оценка 0–3 через 5 минут или длительная реанимация — основание для оценки неврологического статуса в динамике."],"level":3,"scoreValue":0}],
+    {"score":"Сумма баллов: 0","interpretation":"Тяжёлое угнетение","recommendation":"Сумма Apgar не определяет необходимость и этапы реанимации. Оценить клиническое состояние новорождённого и действовать по протоколу NRP с учётом ЧСС, дыхания и тонуса.","details":["Apgar — оценка состояния новорождённого, а не руководство по реанимации; решение о помощи принимают по ЧСС, дыханию и тонусу."],"level":3,"scoreValue":0}],
   ["apgar s3", "apgar", {"appearance":1,"pulse":1,"grimace":1,"activity":0,"respiration":0},
-    {"score":"Сумма баллов: 3","interpretation":"Тяжёлое угнетение","recommendation":"Реанимация новорождённого по протоколу: вентиляция, оксигенация, при необходимости — непрямой массаж сердца.","details":["Оценка 0–3 через 5 минут или длительная реанимация — основание для оценки неврологического статуса в динамике."],"level":3,"scoreValue":3}],
+    {"score":"Сумма баллов: 3","interpretation":"Тяжёлое угнетение","recommendation":"Сумма Apgar не определяет необходимость и этапы реанимации. Оценить клиническое состояние новорождённого и действовать по протоколу NRP с учётом ЧСС, дыхания и тонуса.","details":["Apgar — оценка состояния новорождённого, а не руководство по реанимации; решение о помощи принимают по ЧСС, дыханию и тонусу."],"level":3,"scoreValue":3}],
   ["apgar s4", "apgar", {"appearance":1,"pulse":1,"grimace":1,"activity":1,"respiration":0},
-    {"score":"Сумма баллов: 4","interpretation":"Умеренное угнетение","recommendation":"Согревание, тактильная стимуляция, санация дыхательных путей; при сохранении оценки < 7 через 5 минут — респираторная поддержка.","details":["Оценка 0–3 через 5 минут или длительная реанимация — основание для оценки неврологического статуса в динамике."],"level":2,"scoreValue":4}],
+    {"score":"Сумма баллов: 4","interpretation":"Умеренное угнетение","recommendation":"Оценить клиническое состояние новорождённого (ЧСС, дыхание, тонус). Необходимость и этапы помощи определяются клиническим состоянием и протоколом NRP, а не суммой Apgar.","details":["Apgar — оценка состояния новорождённого, а не руководство по реанимации; решение о помощи принимают по ЧСС, дыханию и тонусу."],"level":2,"scoreValue":4}],
   ["apgar s6", "apgar", {"appearance":2,"pulse":1,"grimace":1,"activity":1,"respiration":1},
-    {"score":"Сумма баллов: 6","interpretation":"Умеренное угнетение","recommendation":"Согревание, тактильная стимуляция, санация дыхательных путей; при сохранении оценки < 7 через 5 минут — респираторная поддержка.","details":["Оценка 0–3 через 5 минут или длительная реанимация — основание для оценки неврологического статуса в динамике."],"level":2,"scoreValue":6}],
+    {"score":"Сумма баллов: 6","interpretation":"Умеренное угнетение","recommendation":"Оценить клиническое состояние новорождённого (ЧСС, дыхание, тонус). Необходимость и этапы помощи определяются клиническим состоянием и протоколом NRP, а не суммой Apgar.","details":["Apgar — оценка состояния новорождённого, а не руководство по реанимации; решение о помощи принимают по ЧСС, дыханию и тонусу."],"level":2,"scoreValue":6}],
   ["apgar s7", "apgar", {"appearance":2,"pulse":2,"grimace":1,"activity":1,"respiration":1},
-    {"score":"Сумма баллов: 7","interpretation":"Состояние удовлетворительное","recommendation":"Обычный уход, контакт «кожа к коже», наблюдение.","details":["Оценка 0–3 через 5 минут или длительная реанимация — основание для оценки неврологического статуса в динамике."],"level":0,"scoreValue":7}],
+    {"score":"Сумма баллов: 7","interpretation":"Состояние удовлетворительное","recommendation":"Обычный уход, контакт «кожа к коже», наблюдение; при ухудшении оценить состояние и начать помощь по протоколу, не ориентируясь только на сумму Apgar.","details":["Apgar — оценка состояния новорождённого, а не руководство по реанимации; решение о помощи принимают по ЧСС, дыханию и тонусу."],"level":0,"scoreValue":7}],
   ["apgar s10", "apgar", {"appearance":2,"pulse":2,"grimace":2,"activity":2,"respiration":2},
-    {"score":"Сумма баллов: 10","interpretation":"Состояние удовлетворительное","recommendation":"Обычный уход, контакт «кожа к коже», наблюдение.","details":["Оценка 0–3 через 5 минут или длительная реанимация — основание для оценки неврологического статуса в динамике."],"level":0,"scoreValue":10}],
+    {"score":"Сумма баллов: 10","interpretation":"Состояние удовлетворительное","recommendation":"Обычный уход, контакт «кожа к коже», наблюдение; при ухудшении оценить состояние и начать помощь по протоколу, не ориентируясь только на сумму Apgar.","details":["Apgar — оценка состояния новорождённого, а не руководство по реанимации; решение о помощи принимают по ЧСС, дыханию и тонусу."],"level":0,"scoreValue":10}],
 
   // --- silverman ---
   ["silverman s0", "silverman", {},
@@ -394,6 +402,46 @@ for (const [label, tag, overrides, expected] of ORACLE_CASES) {
     check(tag, overrides, expected, label);
   });
 }
+
+test('APGAR recommendations use clinical condition, not the sum, for resuscitation', function () {
+  const moderate = evaluateRegistered('apgar', {appearance:1, pulse:1, grimace:1, activity:1});
+  assert.ok(moderate.recommendation.includes('клиническое состояние'));
+  assert.ok(moderate.recommendation.includes('NRP'));
+  assert.ok(!moderate.recommendation.includes('Немедленно'));
+  assert.ok(moderate.details[0].includes('не руководство по реанимации'));
+
+  const severe = evaluateRegistered('apgar', {});
+  assert.ok(severe.recommendation.includes('не определяет'));
+  assert.ok(severe.recommendation.includes('клиническое состояние'));
+  assert.ok(severe.recommendation.includes('NRP'));
+  assert.ok(!severe.recommendation.includes('Немедленно'));
+  assert.ok(!severe.recommendation.includes('начать реанимацию'));
+  assert.ok(severe.details[0].includes('по ЧСС, дыханию и тонусу'));
+
+  const normal = evaluateRegistered('apgar', {appearance:2, pulse:2, grimace:2, activity:2, respiration:2});
+  assert.ok(normal.recommendation.includes('не ориентируясь только на сумму Apgar'));
+});
+
+test('ROX applies the time-specific failure threshold from HFNC start', function () {
+  const time = Shkala.scaleByTag('rox').fields.find(f => f.id === 'time');
+  assert.strictEqual(time.requiredChoice, true);
+  assert.deepStrictEqual(time.options, ['2 ч', '6 ч', '12 ч']);
+
+  const values = {spo2: 60, fio2: 50, rr: 40}; // ROX = 3.00
+  const at2h = evaluateRegistered('rox', Object.assign({time: 0}, values));
+  assert.strictEqual(at2h.interpretation, 'Промежуточная зона');
+  assert.strictEqual(at2h.level, Shkala.LEVEL_WARN);
+  assert.ok(at2h.details[1].includes('ROX < 2,85'));
+
+  for (const [index, label] of [[1, '6 ч'], [2, '12 ч']]) {
+    const later = evaluateRegistered('rox', Object.assign({time: index}, values));
+    assert.strictEqual(later.interpretation, 'Высокий риск неудачи', label);
+    assert.strictEqual(later.level, Shkala.LEVEL_DANGER, label);
+  }
+  assert.throws(function () {
+    Shkala.evaluators.rox(Shkala.values({}, {}), 0);
+  }, /заполните все поля/i);
+});
 
 // ---------------------------------------------------------------------------
 // Registration, scoreValue contract, coverage and localisation.
@@ -533,15 +581,44 @@ test('Silverman-Andersen classifies every combination at the 0/3/6 cut-offs', fu
 });
 
 test('HACOR classifies every weighted combination at HACOR > 5', function () {
-  const hr = [0, 1], ph = [0, 2, 3, 4], gcs = [0, 2, 5, 10], pf = [0, 2, 3, 4], rr = [0, 1, 2, 3];
+  const hr = [0, 1], ph = [0, 2, 3, 4], gcs = [0, 2, 5, 10], pf = [0, 2, 3, null, 4, 5, 6], rr = [0, 1, 2, null, 3, 4];
   for (let a = 0; a < 2; a++) for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++)
-    for (let d = 0; d < 4; d++) for (let e = 0; e < 4; e++) {
+    for (let d = 0; d < pf.length; d++) for (let e = 0; e < rr.length; e++) {
       const pick = {hr: a, ph: b, gcs: c, pf: d, rr: e};
       const outcome = evaluateRegistered('hacor', pick);
+      if (d === 3 || e === 3) {
+        assert.strictEqual(outcome.scoreValue, null);
+        assert.match(outcome.score, /требуется уточнение/);
+        continue;
+      }
       const sum = hr[a] + ph[b] + gcs[c] + pf[d] + rr[e];
       assert.strictEqual(outcome.scoreValue, sum);
       assert.strictEqual(outcome.level, sum <= 5 ? Shkala.LEVEL_NONE : Shkala.LEVEL_DANGER);
-    }
+  }
+});
+
+test('NIHSS requires an explicit answer for every item instead of defaulting to zero', function () {
+  const scale = Shkala.scaleByTag('nihss');
+  for (const field of scale.fields) {
+    assert.strictEqual(field.requiredChoice, true, field.id + ' requiredChoice');
+  }
+  assert.throws(function () {
+    Shkala.evaluators.nihss(Shkala.values({}, {}), 0);
+  }, /заполните все поля/i);
+
+  const incomplete = {};
+  for (const field of scale.fields) {
+    if (field.id !== 'extinction') incomplete[field.id] = 0;
+  }
+  assert.throws(function () {
+    Shkala.evaluators.nihss(Shkala.values(incomplete, {}), 0);
+  }, /заполните все поля/i);
+
+  const allZero = {};
+  for (const field of scale.fields) allZero[field.id] = 0;
+  const outcome = Shkala.outcome(Shkala.evaluators.nihss(Shkala.values(allZero, {}), 0));
+  assert.strictEqual(outcome.scoreValue, 0);
+  assert.strictEqual(outcome.interpretation, 'Неврологического дефицита нет');
 });
 
 // ---------------------------------------------------------------------------
@@ -557,4 +634,10 @@ if (failures.length) {
   process.exitCode = 1;
 } else {
   console.log('OK: ' + tests + ' tests passed (' + ORACLE_CASES.length + ' Java-oracle cases + contract/sweep checks)');
+}
+
+for (const [field, index] of [['leg_left', 5], ['ataxia', 3], ['dysarthria', 3]]) {
+  const outcome = evaluateRegistered('nihss', {[field]: index});
+  if (outcome.scoreValue !== null || !outcome.score.includes('неполная оценка'))
+    throw new Error('NIHSS UN must suppress the complete score: ' + field);
 }

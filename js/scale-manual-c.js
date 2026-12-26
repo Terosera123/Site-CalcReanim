@@ -161,11 +161,14 @@
       // exclusive via listeners; if both arrive, the longer period wins so
       // the same factor is never counted twice.
       var bedRest72 = v.checked('bedRest72');
+      var majorSurgery = v.checked('majorSurgery');
       var counts = [0, 0, 0, 0, 0, 0];
       CAPRINI_ITEMS.forEach(function (item) {
         if (item.auto) return;
         var on = v.checked(item.id);
         if (item.id === 'bedRest' && bedRest72) on = false;
+        // Лапароскопическая >45 мин — та же большая операция, а не второй фактор.
+        if (item.id === 'laparoscopic' && majorSurgery) on = false;
         if (on) counts[item.points] += 1;
       });
       var obesity = bmi > 25;
@@ -442,7 +445,17 @@
 
       var metres = height / 100;
       var bmi = weight / (metres * metres);
-      var ageScore = (age < 18 || age >= 65) ? 1 : 0;
+      if (age < 18) {
+        return S.outcome({
+          score: tr('ИМТ: ') + S.fmtTrim(bmi, 2),
+          interpretation: tr('Категория: ') + tr('Не классифицируется по взрослым порогам'),
+          recommendation: tr('Для лиц младше 18 лет ИМТ оценивают по центильным таблицам с учётом возраста и пола (CDC/ВОЗ). Взрослая классификация и баллы риска не применяются.'),
+          details: [],
+          level: S.LEVEL_INFO,
+          scoreValue: null
+        });
+      }
+      var ageScore = age >= 65 ? 1 : 0;
 
       var totalRisk = ageScore;
       if (bmi >= 30) totalRisk += 2;
@@ -466,8 +479,7 @@
       }
 
       var ageGroup;
-      if (age < 18) ageGroup = tr('Детский/подростковый возраст (<18 лет) - риск +1');
-      else if (age >= 65) ageGroup = tr('Пожилой возраст (≥65 лет) - риск +1');
+      if (age >= 65) ageGroup = tr('Пожилой возраст (≥65 лет) - риск +1');
       else ageGroup = tr('Взрослый возраст (18-64 года) - риск 0');
 
       var advice = bmiAdvice(age, bmi);
@@ -489,7 +501,7 @@
   S.addManualScale({
     tag: 'skf',
     calculateLabel: S.r('ui_calculate_gfr'),
-    source: 'KDIGO 2012 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease. Kidney Int Suppl. 2013;3:1–150. CKD-EPI 2021: Inker L.A. et al., N Engl J Med. 2021;385:1737–1749.',
+    source: 'KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease. Kidney Int. 2024;105(4S):S117–S314. CKD-EPI 2021: Inker L.A. et al., N Engl J Med. 2021;385:1737–1749.',
     fields: [
       {type: 'choice', id: 'formula', label: S.r('ui_formula'), style: 'select',
         options: [tr('CKD-EPI (2021, креатинин)'), tr('MDRD (4 переменные)'), tr('Кокрофт-Голт (клиренс креатинина)')]},
@@ -520,16 +532,30 @@
       if (!v.has('age') || isNaN(ageRaw) || isNaN(creatMkmol)) {
         throw new Error(tr('Заполните возраст и креатинин'));
       }
-      if (formula === 2 && isNaN(weight)) {
-        throw new Error(tr('Для формулы Кокрофта-Голта необходим вес'));
-      }
       if (!finite(ageRaw) || Math.floor(ageRaw) !== ageRaw) {
         throw new Error(tr('Ошибка в формате чисел'));
       }
       var age = ageRaw;
+      var missingWeight = formula === 2 && isNaN(weight);
       if (isNaN(weight)) weight = 0;
       if (isNaN(height)) height = 0;
-      if (age <= 0 || creatMkmol <= 0 || (formula === 2 && weight <= 0)) {
+      if (age <= 0 || creatMkmol <= 0) {
+        throw new Error(tr('Проверьте правильность ввода'));
+      }
+      if (age < 18) {
+        return S.outcome({
+          score: tr('СКФ: --'),
+          interpretation: tr('Требуется педиатрическая формула eGFR'),
+          recommendation: tr('У лиц младше 18 лет взрослые формулы CKD-EPI, MDRD и Кокрофт–Голт не применяются. Используйте педиатрическую формулу eGFR (например, bedside Schwartz) с учётом роста и возраста.'),
+          details: [],
+          level: S.LEVEL_INFO,
+          scoreValue: null
+        });
+      }
+      if (missingWeight) {
+        throw new Error(tr('Для формулы Кокрофта-Голта необходим вес'));
+      }
+      if (formula === 2 && weight <= 0) {
         throw new Error(tr('Проверьте правильность ввода'));
       }
 
@@ -574,35 +600,38 @@
         }
       }
 
-      // Cockcroft-Gault without height only has absolute clearance (mL/min);
-      // the app stages it by that value instead of the unusable relative 0.
-      var scoreForStage = (formula === 2 && !hasBsa) ? roundedAbsolute : roundedRelative;
       var stage;
       var interpretation;
       var level;
-      if (scoreForStage >= 90) {
+      if (formula === 2) {
+        // Cockcroft-Gault estimates creatinine clearance for dosing, not eGFR:
+        // it must not assign a CKD stage, with or without height.
+        stage = tr('Стадия ХБП не определяется по Cockcroft–Gault');
+        interpretation = tr('Кокрофт–Голт — клиренс креатинина для коррекции доз, а не eGFR. Для стадии ХБП выберите CKD-EPI 2021 или MDRD.');
+        level = S.LEVEL_INFO;
+      } else if (roundedRelative >= 90) {
         stage = tr('Стадия C1 (Высокая/оптимальная)');
         interpretation = tr('СКФ >90. Требуется наблюдение у нефролога при наличии заболевания почек.');
         level = S.LEVEL_NONE;
-      } else if (scoreForStage >= 60) {
+      } else if (roundedRelative >= 60) {
         stage = tr('Стадия C2 (Незначительно сниженная)');
         interpretation = tr('СКФ 60-89. Требуется регулярная оценка скорости прогрессирования ХБП.');
         level = S.LEVEL_INFO;
-      } else if (scoreForStage >= 45) {
+      } else if (roundedRelative >= 45) {
         stage = tr('Стадия C3а (Умеренно сниженная)');
         interpretation = tr('СКФ 45-59. Необходимы профилактика и лечение осложнений ХБП.');
         level = S.LEVEL_WARN;
-      } else if (scoreForStage >= 30) {
+      } else if (roundedRelative >= 30) {
         stage = tr('Стадия C3б (Существенно сниженная)');
         interpretation = tr('СКФ 30-44. Необходимо наблюдение у нефролога.');
         level = S.LEVEL_WARN;
-      } else if (scoreForStage >= 15) {
+      } else if (roundedRelative >= 15) {
         stage = tr('Стадия C4 (Резко сниженная)');
         interpretation = tr('СКФ 15-29. Подготовка к заместительной почечной терапии.');
         level = S.LEVEL_DANGER;
       } else {
         stage = tr('Стадия C5 (Терминальная почечная недостаточность)');
-        interpretation = tr('СКФ <15. Показания к началу заместительной почечной терапии.');
+        interpretation = tr('СКФ <15 (почечная недостаточность). Обсудить с нефрологом; необходимость заместительной почечной терапии определяется клиникой, а не только СКФ.');
         level = S.LEVEL_DANGER;
       }
 
@@ -675,12 +704,10 @@
 
       var concentrationMcgPerMl = drug * 1000.0 / volume;
       var rate = (dose * weight * 60.0) / concentrationMcgPerMl;
-      var rounded = Math.round(rate * 10.0) / 10.0;
-
-      // The Android screen concatenates the rounded double, so the output
-      // always has one decimal and a dot (5.3, 2.0, 0.0) regardless of locale.
+      var displayRate = rate > 0 && rate < 0.05
+        ? '< 0.05' : (Math.round(rate * 10.0) / 10.0).toFixed(1);
       return S.outcome({
-        score: tr('Скорость инфузии: ') + rounded.toFixed(1) + tr(' мл/час'),
+        score: tr('Скорость инфузии: ') + displayRate + tr(' мл/час'),
         level: S.LEVEL_NONE
       });
     }

@@ -98,7 +98,7 @@
       "tag": "hit4t",
       "title": "4T (ГИТ)",
       "subtitle": "Вероятность гепарин-индуцированной тромбоцитопении",
-      "source": "Lo G.K. et al. Evaluation of pretest clinical score (4 T's) for the diagnosis of heparin-induced thrombocytopenia. J Thromb Haemost. 2006;4(4):759–765.",
+      "source": "Lo G.K. et al. Evaluation of pretest clinical score (4 T's) for the diagnosis of heparin-induced thrombocytopenia. J Thromb Haemost. 2006;4(4):759–765; Cuker A. et al. American Society of Hematology 2018 guidelines for management of venous thromboembolism: heparin-induced thrombocytopenia. Blood Adv. 2018;2(22):3360–3392.",
       "category": "HEMO",
       "icon": "ic_scale_caprini",
       "fields": [
@@ -110,7 +110,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -135,20 +135,24 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
           "unitPrefKey": "",
           "options": [
             "≤ 4 дней без недавнего гепарина (0)",
-            "> 10 дней или неясно (1)",
-            "5–10 дней или ≤ 1 дня при гепарине за последние 30 дней (2)"
+            "> 14 дней (1)",
+            "чёткое начало на 5–14-й день или ≤ 1 дня при гепарине за последние 30 дней (2)",
+            "≤ 1 дня при гепарине 30–100 дней назад (1)",
+            "5–14 дней, но сроки неясны (например, нет данных анализа тромбоцитов) (1)"
           ],
           "optionPoints": [
             0,
             1,
-            2
+            2,
+            1,
+            1
           ],
           "units": null
         },
@@ -160,15 +164,15 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
           "unitPrefKey": "",
           "options": [
             "нет (0)",
-            "прогрессирующий или рецидивирующий тромбоз, бессимптомный (1)",
-            "подтверждённый новый тромбоз (2)"
+            "прогрессирующий или рецидивирующий тромбоз; эритематозные кожные поражения без некроза; подозреваемый, но не подтверждённый тромбоз (1)",
+            "подтверждённый новый тромбоз; некроз кожи в местах инъекций гепарина; острая системная реакция после в/в болюса нефракционированного гепарина (2)"
           ],
           "optionPoints": [
             0,
@@ -185,7 +189,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -478,7 +482,7 @@
       "tag": "apgar",
       "title": "APGAR",
       "subtitle": "Оценка новорождённого: повторить на 1-й и 5-й минуте",
-      "source": "Apgar V. A proposal for a new method of evaluation of the newborn infant. Curr Res Anesth Analg. 1953;32(4):260–267.",
+      "source": "Apgar V. A proposal for a new method of evaluation of the newborn infant. Curr Res Anesth Analg. 1953;32(4):260–267; American Academy of Pediatrics, American College of Obstetricians and Gynecologists. The Apgar Score. Pediatrics. 2015;136(4):819–822.",
       "category": "PEDS",
       "icon": "ic_scale_pews",
       "fields": [
@@ -490,7 +494,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -515,7 +519,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -540,7 +544,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -565,7 +569,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -590,7 +594,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -817,7 +821,7 @@
           "defaultChecked": false,
           "points": 1,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -844,7 +848,7 @@
           "defaultChecked": false,
           "points": 1,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -871,7 +875,7 @@
           "defaultChecked": false,
           "points": 1,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1038,7 +1042,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1197,7 +1201,7 @@
           "defaultChecked": false,
           "points": 1,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1222,7 +1226,7 @@
           "defaultChecked": false,
           "points": 1,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1247,7 +1251,7 @@
           "defaultChecked": false,
           "points": 1,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1272,7 +1276,7 @@
           "defaultChecked": false,
           "points": 1,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1297,7 +1301,7 @@
           "defaultChecked": false,
           "points": 1,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1342,7 +1346,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1367,7 +1371,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1392,7 +1396,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1417,7 +1421,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1608,7 +1612,7 @@
           "defaultChecked": false,
           "points": 4,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1637,7 +1641,7 @@
           "defaultChecked": false,
           "points": 4,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1666,7 +1670,7 @@
           "defaultChecked": false,
           "points": 4,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -1695,7 +1699,7 @@
           "defaultChecked": false,
           "points": 4,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2007,7 +2011,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2030,7 +2034,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2057,7 +2061,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2084,7 +2088,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2111,7 +2115,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2366,7 +2370,7 @@
           "defaultChecked": false,
           "points": 1,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2547,7 +2551,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2572,7 +2576,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2597,7 +2601,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2622,7 +2626,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2889,6 +2893,25 @@
             0
           ],
           "units": null
+        },
+        {
+          "id": "dialysis24h",
+          "label": "Непрерывный диализ (например, CVVHD) ≥ 24 часов",
+          "type": "CHECK",
+          "unit": "",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": false,
+          "requiredChoice": false,
+          "min": 0,
+          "max": 0,
+          "decimals": 0,
+          "unitPrefKey": "",
+          "options": null,
+          "optionPoints": [
+            0
+          ],
+          "units": null
         }
       ],
       "hero": "meta",
@@ -2901,6 +2924,147 @@
         "трансплантация",
         "диализ",
         "печеночная"
+      ]
+    },
+    {
+      "tag": "nutric",
+      "title": "mNUTRIC",
+      "subtitle": "Нутритивный риск в ОРИТ (без ИЛ-6)",
+      "source": "Heyland D.K. et al. Identifying critically ill patients who benefit the most from nutrition therapy: the development of a novel risk assessment tool. Crit Care. 2011;15(6):R268; de Vries M.C. et al. Nutritional assessment of critically ill patients: validation of the modified NUTRIC score. Eur J Clin Nutr. 2018;72(3):428–435.",
+      "category": "NUTR",
+      "icon": "ic_scale_bmi",
+      "fields": [
+        {
+          "id": "age",
+          "label": "Возраст",
+          "type": "CHOICE",
+          "unit": "",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": false,
+          "requiredChoice": true,
+          "min": 0,
+          "max": 0,
+          "decimals": 0,
+          "unitPrefKey": "",
+          "options": [
+            "< 50 лет",
+            "50–74 года",
+            "≥ 75 лет"
+          ],
+          "optionPoints": [
+            0,
+            1,
+            2
+          ],
+          "units": null
+        },
+        {
+          "id": "apache",
+          "label": "APACHE II",
+          "type": "CHOICE",
+          "unit": "",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": false,
+          "requiredChoice": true,
+          "min": 0,
+          "max": 0,
+          "decimals": 0,
+          "unitPrefKey": "",
+          "options": [
+            "< 15",
+            "15–19",
+            "20–27",
+            "≥ 28"
+          ],
+          "optionPoints": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "units": null
+        },
+        {
+          "id": "sofa",
+          "label": "SOFA",
+          "type": "CHOICE",
+          "unit": "",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": false,
+          "requiredChoice": true,
+          "min": 0,
+          "max": 0,
+          "decimals": 0,
+          "unitPrefKey": "",
+          "options": [
+            "< 6",
+            "6–9",
+            "≥ 10"
+          ],
+          "optionPoints": [
+            0,
+            1,
+            2
+          ],
+          "units": null
+        },
+        {
+          "id": "comorbidity",
+          "label": "Сопутствующие заболевания",
+          "type": "CHOICE",
+          "unit": "",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": false,
+          "requiredChoice": true,
+          "min": 0,
+          "max": 0,
+          "decimals": 0,
+          "unitPrefKey": "",
+          "options": [
+            "нет или одно",
+            "два и более"
+          ],
+          "optionPoints": [
+            0,
+            1
+          ],
+          "units": null
+        },
+        {
+          "id": "days",
+          "label": "Дней в стационаре до ОРИТ",
+          "type": "CHOICE",
+          "unit": "",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": false,
+          "requiredChoice": true,
+          "min": 0,
+          "max": 0,
+          "decimals": 0,
+          "unitPrefKey": "",
+          "options": [
+            "< 1 дня",
+            "≥ 1 дня"
+          ],
+          "optionPoints": [
+            0,
+            1
+          ],
+          "units": null
+        }
+      ],
+      "hero": "meta",
+      "color": "meta",
+      "soft": "meta_soft",
+      "legacy": false,
+      "aliases": [
+        "нутрик",
+        "питание"
       ]
     },
     {
@@ -2957,7 +3121,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -2984,7 +3148,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3009,7 +3173,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3034,7 +3198,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3059,7 +3223,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3086,7 +3250,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3113,24 +3277,26 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
           "unitPrefKey": "",
           "options": [
             "0 — дрейф отсутствует",
-            "1 — дрейф до 10 секунд",
+            "1 — дрейф в течение 10 секунд, но не до опоры",
             "2 — есть усилие против силы тяжести",
             "3 — движений против силы тяжести нет, но есть движение",
-            "4 — движений нет"
+            "4 — движений нет",
+            "UN — ампутация или анкилоз сустава"
           ],
           "optionPoints": [
             0,
             1,
             2,
             3,
-            4
+            4,
+            0
           ],
           "units": null
         },
@@ -3142,24 +3308,26 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
           "unitPrefKey": "",
           "options": [
             "0 — дрейф отсутствует",
-            "1 — дрейф до 10 секунд",
+            "1 — дрейф в течение 10 секунд, но не до опоры",
             "2 — есть усилие против силы тяжести",
             "3 — движений против силы тяжести нет, но есть движение",
-            "4 — движений нет"
+            "4 — движений нет",
+            "UN — ампутация или анкилоз сустава"
           ],
           "optionPoints": [
             0,
             1,
             2,
             3,
-            4
+            4,
+            0
           ],
           "units": null
         },
@@ -3171,24 +3339,26 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
           "unitPrefKey": "",
           "options": [
-            "0 — дрейф отсутствует",
-            "1 — дрейф до 10 секунд",
+            "0 — дрейф отсутствует в течение 5 секунд",
+            "1 — дрейф до 5 секунд, но не достигает постели",
             "2 — есть усилие против силы тяжести",
-            "3 — движений против силы тяжести нет, но есть движение",
-            "4 — движений нет"
+            "3 — движений против силы тяжести нет, конечность падает",
+            "4 — движений нет",
+            "UN — ампутация или анкилоз сустава"
           ],
           "optionPoints": [
             0,
             1,
             2,
             3,
-            4
+            4,
+            0
           ],
           "units": null
         },
@@ -3200,24 +3370,26 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
           "unitPrefKey": "",
           "options": [
-            "0 — дрейф отсутствует",
-            "1 — дрейф до 10 секунд",
+            "0 — дрейф отсутствует в течение 5 секунд",
+            "1 — дрейф до 5 секунд, но не достигает постели",
             "2 — есть усилие против силы тяжести",
-            "3 — движений против силы тяжести нет, но есть движение",
-            "4 — движений нет"
+            "3 — движений против силы тяжести нет, конечность падает",
+            "4 — движений нет",
+            "UN — ампутация или анкилоз сустава"
           ],
           "optionPoints": [
             0,
             1,
             2,
             3,
-            4
+            4,
+            0
           ],
           "units": null
         },
@@ -3229,7 +3401,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3254,7 +3426,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3279,7 +3451,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3306,7 +3478,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3331,7 +3503,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3374,16 +3546,16 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
           "unitPrefKey": "",
           "options": [
             "нет (0)",
-            "потеря массы > 5% за 3 месяца (1)",
-            "ИМТ 18,5–20,5 или потеря > 5% за 2 месяца (2)",
-            "ИМТ < 18,5 или потеря > 5% за 1 месяц (3)"
+            "потеря массы > 5% за 3 месяца или потребление пищи < 50–75% от обычной потребности за последнюю неделю (1)",
+            "ИМТ 18,5–20,5 с нарушением общего состояния, или потеря массы > 5% за 2 месяца, или потребление пищи 25–50% от обычной потребности за последнюю неделю (2)",
+            "ИМТ < 18,5 с нарушением общего состояния, или потеря массы > 5% за 1 месяц (> 15% за 3 месяца), или потребление пищи 0–25% от обычной потребности за последнюю неделю (3)"
           ],
           "optionPoints": [
             0,
@@ -3401,7 +3573,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3448,147 +3620,6 @@
         "нрс",
         "питание",
         "скрининг"
-      ]
-    },
-    {
-      "tag": "nutric",
-      "title": "NUTRIC",
-      "subtitle": "Нутритивный риск в ОРИТ (без ИЛ-6)",
-      "source": "Heyland D.K. et al. Identifying critically ill patients who benefit the most from nutrition therapy: the development of a novel risk assessment tool. Crit Care. 2011;15(6):R268.",
-      "category": "NUTR",
-      "icon": "ic_scale_bmi",
-      "fields": [
-        {
-          "id": "age",
-          "label": "Возраст",
-          "type": "CHOICE",
-          "unit": "",
-          "defaultChecked": false,
-          "points": 0,
-          "optional": false,
-          "requiredChoice": false,
-          "min": 0,
-          "max": 0,
-          "decimals": 0,
-          "unitPrefKey": "",
-          "options": [
-            "< 50 лет",
-            "50–74 года",
-            "≥ 75 лет"
-          ],
-          "optionPoints": [
-            0,
-            1,
-            2
-          ],
-          "units": null
-        },
-        {
-          "id": "apache",
-          "label": "APACHE II",
-          "type": "CHOICE",
-          "unit": "",
-          "defaultChecked": false,
-          "points": 0,
-          "optional": false,
-          "requiredChoice": false,
-          "min": 0,
-          "max": 0,
-          "decimals": 0,
-          "unitPrefKey": "",
-          "options": [
-            "< 15",
-            "15–19",
-            "20–27",
-            "≥ 28"
-          ],
-          "optionPoints": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "units": null
-        },
-        {
-          "id": "sofa",
-          "label": "SOFA",
-          "type": "CHOICE",
-          "unit": "",
-          "defaultChecked": false,
-          "points": 0,
-          "optional": false,
-          "requiredChoice": false,
-          "min": 0,
-          "max": 0,
-          "decimals": 0,
-          "unitPrefKey": "",
-          "options": [
-            "< 6",
-            "6–9",
-            "≥ 10"
-          ],
-          "optionPoints": [
-            0,
-            1,
-            2
-          ],
-          "units": null
-        },
-        {
-          "id": "comorbidity",
-          "label": "Сопутствующие заболевания",
-          "type": "CHOICE",
-          "unit": "",
-          "defaultChecked": false,
-          "points": 0,
-          "optional": false,
-          "requiredChoice": false,
-          "min": 0,
-          "max": 0,
-          "decimals": 0,
-          "unitPrefKey": "",
-          "options": [
-            "нет или одно",
-            "два и более"
-          ],
-          "optionPoints": [
-            0,
-            1
-          ],
-          "units": null
-        },
-        {
-          "id": "days",
-          "label": "Дней в стационаре до ОРИТ",
-          "type": "CHOICE",
-          "unit": "",
-          "defaultChecked": false,
-          "points": 0,
-          "optional": false,
-          "requiredChoice": false,
-          "min": 0,
-          "max": 0,
-          "decimals": 0,
-          "unitPrefKey": "",
-          "options": [
-            "< 1 дня",
-            "≥ 1 дня"
-          ],
-          "optionPoints": [
-            0,
-            1
-          ],
-          "units": null
-        }
-      ],
-      "hero": "meta",
-      "color": "meta",
-      "soft": "meta_soft",
-      "legacy": false,
-      "aliases": [
-        "нутрик",
-        "питание"
       ]
     },
     {
@@ -3901,7 +3932,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3926,7 +3957,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -3951,20 +3982,20 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
           "unitPrefKey": "",
           "options": [
             "нет",
-            "ХСН, ИБС, другое",
-            "ХПН, печёночная недостаточность, метастазы"
+            "ХСН, ИБС или другое значимое заболевание",
+            "почечная или печёночная недостаточность, диссеминированные метастазы"
           ],
           "optionPoints": [
             0,
-            1,
-            2
+            2,
+            3
           ],
           "units": null
         },
@@ -3976,7 +4007,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4001,7 +4032,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4043,7 +4074,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4068,7 +4099,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4091,7 +4122,7 @@
           "defaultChecked": false,
           "points": 1,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4114,7 +4145,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4201,6 +4232,31 @@
           "unitPrefKey": "",
           "options": null,
           "optionPoints": [
+            0
+          ],
+          "units": null
+        },
+        {
+          "id": "time",
+          "label": "Время от начала HFNC",
+          "type": "CHOICE",
+          "unit": "",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": false,
+          "requiredChoice": true,
+          "min": 0,
+          "max": 0,
+          "decimals": 0,
+          "unitPrefKey": "",
+          "options": [
+            "2 ч",
+            "6 ч",
+            "12 ч"
+          ],
+          "optionPoints": [
+            0,
+            0,
             0
           ],
           "units": null
@@ -4399,7 +4455,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4424,7 +4480,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4449,7 +4505,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4474,7 +4530,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4499,7 +4555,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -4844,7 +4900,7 @@
         },
         {
           "id": "calf",
-          "label": "Увеличение голени > 3 см по сравнению с другой ногой",
+          "label": "Увеличение голени ≥ 3 см по сравнению с другой ногой",
           "type": "CHECK",
           "unit": "",
           "defaultChecked": false,
@@ -5135,7 +5191,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -5821,99 +5877,6 @@
       ]
     },
     {
-      "tag": "opioid",
-      "title": "Конверсия опиоидов",
-      "subtitle": "Ориентировочный пересчёт суточной дозы",
-      "source": "Ориентировочные эквианальгетические соотношения (WHO, 2018; BMJ 2016). Переносимость индивидуальна.",
-      "category": "DOSE",
-      "icon": "ic_scale_infusion",
-      "fields": [
-        {
-          "id": "from",
-          "label": "Из препарата",
-          "type": "CHOICE",
-          "unit": "",
-          "defaultChecked": false,
-          "points": 0,
-          "optional": false,
-          "requiredChoice": false,
-          "min": 0,
-          "max": 0,
-          "decimals": 0,
-          "unitPrefKey": "",
-          "options": [
-            "морфин внутрь (мг)",
-            "морфин в/в (мг)",
-            "оксикодон внутрь (мг)",
-            "трамадол внутрь (мг)"
-          ],
-          "optionPoints": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "units": null
-        },
-        {
-          "id": "dose",
-          "label": "Суточная доза",
-          "type": "NUMBER",
-          "unit": "мг",
-          "defaultChecked": false,
-          "points": 0,
-          "optional": false,
-          "requiredChoice": false,
-          "min": 0.1,
-          "max": 10000,
-          "decimals": 1,
-          "unitPrefKey": "",
-          "options": null,
-          "optionPoints": [
-            0
-          ],
-          "units": null
-        },
-        {
-          "id": "to",
-          "label": "В препарат",
-          "type": "CHOICE",
-          "unit": "",
-          "defaultChecked": false,
-          "points": 0,
-          "optional": false,
-          "requiredChoice": false,
-          "min": 0,
-          "max": 0,
-          "decimals": 0,
-          "unitPrefKey": "",
-          "options": [
-            "морфин внутрь (мг)",
-            "морфин в/в (мг)",
-            "оксикодон внутрь (мг)",
-            "трамадол внутрь (мг)"
-          ],
-          "optionPoints": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "units": null
-        }
-      ],
-      "hero": "icu",
-      "color": "icu",
-      "soft": "icu_soft",
-      "legacy": false,
-      "aliases": [
-        "опиоиды",
-        "морфин",
-        "фентанил",
-        "конверсия"
-      ]
-    },
-    {
       "tag": "mnoar",
       "title": "МНОАР",
       "subtitle": "Операционно-анестезиологический риск: МНОАР",
@@ -6040,6 +6003,71 @@
       ]
     },
     {
+      "tag": "opioid",
+      "title": "Опиоидная нагрузка (MME)",
+      "subtitle": "Суточная доза в пересчёте на морфин внутрь для оценки нагрузки; не для перевода доз.",
+      "source": "Dowell D. et al. CDC Clinical Practice Guideline for Prescribing Opioids for Pain — United States, 2022. MMWR Recomm Rep. 2022;71(3):1–95.",
+      "category": "DOSE",
+      "icon": "ic_scale_infusion",
+      "fields": [
+        {
+          "id": "from",
+          "label": "Препарат",
+          "type": "CHOICE",
+          "unit": "",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": false,
+          "requiredChoice": true,
+          "min": 0,
+          "max": 0,
+          "decimals": 0,
+          "unitPrefKey": "",
+          "options": [
+            "морфин внутрь (мг)",
+            "оксикодон внутрь (мг)",
+            "трамадол внутрь (мг)"
+          ],
+          "optionPoints": [
+            0,
+            0,
+            0
+          ],
+          "units": null
+        },
+        {
+          "id": "dose",
+          "label": "Суточная доза",
+          "type": "NUMBER",
+          "unit": "мг",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": false,
+          "requiredChoice": false,
+          "min": 0.1,
+          "max": 10000,
+          "decimals": 1,
+          "unitPrefKey": "",
+          "options": null,
+          "optionPoints": [
+            0
+          ],
+          "units": null
+        }
+      ],
+      "hero": "icu",
+      "color": "icu",
+      "soft": "icu_soft",
+      "legacy": false,
+      "aliases": [
+        "опиоиды",
+        "морфин",
+        "фентанил",
+        "mme",
+        "нагрузка"
+      ]
+    },
+    {
       "tag": "kdigo",
       "title": "ОПП по KDIGO",
       "subtitle": "Стадия острого повреждения почек по креатинину и диурезу",
@@ -6120,6 +6148,69 @@
           ]
         },
         {
+          "id": "age",
+          "label": "Возраст",
+          "type": "NUMBER",
+          "unit": "лет",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": true,
+          "requiredChoice": false,
+          "min": 0,
+          "max": 120,
+          "decimals": 0,
+          "unitPrefKey": "",
+          "options": null,
+          "optionPoints": [
+            0
+          ],
+          "units": null
+        },
+        {
+          "id": "egfr",
+          "label": "eGFR",
+          "type": "NUMBER",
+          "unit": "мл/мин/1,73 м²",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": true,
+          "requiredChoice": false,
+          "min": 0,
+          "max": 250,
+          "decimals": 1,
+          "unitPrefKey": "",
+          "options": null,
+          "optionPoints": [
+            0
+          ],
+          "units": null
+        },
+        {
+          "id": "window",
+          "label": "Период повышения креатинина",
+          "type": "CHOICE",
+          "unit": "",
+          "defaultChecked": false,
+          "points": 0,
+          "optional": false,
+          "requiredChoice": true,
+          "min": 0,
+          "max": 0,
+          "decimals": 0,
+          "unitPrefKey": "",
+          "options": [
+            "≤ 48 ч",
+            "> 48 ч – 7 сут",
+            "> 7 сут (или хроническое повышение)"
+          ],
+          "optionPoints": [
+            0,
+            0,
+            0
+          ],
+          "units": null
+        },
+        {
           "id": "uo",
           "label": "Диурез",
           "type": "NUMBER",
@@ -6165,7 +6256,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -6284,7 +6375,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,
@@ -6421,7 +6512,7 @@
           "defaultChecked": false,
           "points": 0,
           "optional": false,
-          "requiredChoice": false,
+          "requiredChoice": true,
           "min": 0,
           "max": 0,
           "decimals": 0,

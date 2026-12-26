@@ -212,19 +212,6 @@
     'ui_n_4_deep_sedation_movement_or_eye_opening_to',
     'ui_n_5_unarousable_no_response_to_voice_or_pain'
   ];
-  /* MainActivityRass.calculateRass() interpretations, in the same +4 … −5 order. */
-  var RASS_INTERPRETATIONS = [
-    'Агрессивность — высокий риск для безопасности, немедленная оценка и коррекция',
-    'Очень возбуждён — риск самоповреждения (удаление трубок), активное вмешательство',
-    'Возбуждён — риск десинхронизации с ИВЛ, оценить боль/делирий/гипоксию',
-    'Беспокоен — ГРАНИЦА ЦЕЛЕВОГО ДИАПАЗОНА. Оценить причину (боль, тревога, дискомфорт)',
-    'Спокойное бодрствование — ЦЕЛЬ СЕДАЦИИ',
-    'Сонлив — В ЦЕЛЕВОМ ДИАПАЗОНЕ (лёгкая седация), просыпается на голос',
-    'Лёгкая седация — В ЦЕЛЕВОМ ДИАПАЗОНЕ, кратковременно просыпается на голос',
-    'Умеренная седация — ГЛУБЖЕ ЦЕЛИ, движения/открывание глаз на голос',
-    'Глубокая седация — ГЛУБЖЕ ЦЕЛИ, движения/открывание глаз на боль',
-    'Не разбудить — ГЛУБЖЕ ЦЕЛИ, нет ответа на голос и боль'
-  ];
   /* Colour logic: +4…+2 red, +1/−3 orange, 0…−2 green, −4/−5 red. */
   var RASS_LEVELS = [DANGER, DANGER, DANGER, WARN, NONE, NONE, NONE, WARN, DANGER, DANGER];
 
@@ -249,7 +236,7 @@
       var formatted = score > 0 ? '+' + score : String(score);
       return S.outcome({
         score: tr('Оценка RASS: ') + formatted,
-        interpretation: tr(RASS_INTERPRETATIONS[idx]),
+        interpretation: S.r(RASS_OPTION_KEYS[idx]),
         recommendation: '',
         details: [],
         level: RASS_LEVELS[idx],
@@ -334,11 +321,12 @@
     return 0;
   }
 
-  function newsSpo2Scale2(spo2) {
+  function newsSpo2Scale2(spo2, oxygen) {
     if (spo2 <= 83) return 3;
     if (spo2 <= 85) return 2;
     if (spo2 <= 87) return 1;
     if (spo2 <= 92) return 0;
+    if (!oxygen) return 0;
     if (spo2 <= 94) return 1;
     if (spo2 <= 96) return 2;
     return 3;
@@ -429,7 +417,7 @@
       var alert = consciousnessIdx === 0;
 
       var respiration = newsRespirationScore(rr);
-      var spo2Score = scale2 ? newsSpo2Scale2(spo2) : newsSpo2Scale1(spo2);
+      var spo2Score = scale2 ? newsSpo2Scale2(spo2, oxygen) : newsSpo2Scale1(spo2);
       var oxygenPoints = oxygen ? 2 : 0;
       var systolic = newsSystolicBpScore(sbp);
       var heartRate = newsHeartRateScore(hr);

@@ -18,16 +18,30 @@
   S.addEvaluator('kdigo', function (v) {
     var base = v.num('base');
     var current = v.num('cr');
-    var rrt = v.choice('rrt') === 1;
+    var rrt = v.choice('rrt') === 2;
+    var window = v.choice('window', 3);
+    var within48Hours = window === 0;
+    var within7Days = window <= 1;
+    var age = v.num('age');
+    var egfr = v.num('egfr');
+    var pediatricStage3 = v.checked('acuteEgfrDrop') && isFinite(age) && isFinite(egfr) && age >= 0 && age < 18 &&
+      egfr >= 0 && egfr < 35;
+    var windows = [
+      tr('≤ 48 ч'),
+      tr('> 48 ч – 7 сут'),
+      tr('> 7 сут (или хроническое повышение)')
+    ];
 
     var ratio = current / base;
     var rise = current - base;
-    var acuteRise = ratio >= 1.5 || rise >= 26.5;
+    // KDIGO: +26.5 µmol/L applies only within 48 h; the 1.5× threshold within 7 days.
+    var acuteRise = (within48Hours && rise >= 26.5) || (within7Days && ratio >= 1.5);
 
     var creatinineStage = 0;
-    if (rrt || ratio >= 3.0 || (current >= 353.6 && acuteRise)) {
+    if (rrt || pediatricStage3 ||
+        (within7Days && (ratio >= 3.0 || (current >= 353.6 && acuteRise)))) {
       creatinineStage = 3;
-    } else if (ratio >= 2.0) {
+    } else if (within7Days && ratio >= 2.0) {
       creatinineStage = 2;
     } else if (acuteRise) {
       creatinineStage = 1;
@@ -79,10 +93,11 @@
 
     var details = [];
     details.push(S.printf('Креатинин: %.0f → %.0f мкмоль/л (×%.2f, прирост %.0f)', base, current, ratio, rise));
+    details.push(tr('Период повышения креатинина: ') + windows[window]);
     if (!isNaN(uo) && !isNaN(hours)) {
       details.push(S.printf('Диурез %.1f мл/кг/ч за %.0f ч', uo, hours));
     }
-    details.push(tr('Стадии по креатинину: 1,5–1,9× или +26,5 мкмоль/л — 1; 2,0–2,9× — 2; ≥ 3×, ≥ 353,6 мкмоль/л при остром приросте или ЗПТ — 3. По диурезу: < 0,5 мл/кг/ч 6–12 ч — 1–2; < 0,3 мл/кг/ч ≥ 24 ч или анурия ≥ 12 ч — 3.'));
+    details.push(tr('Стадии по креатинину: прирост ≥ 26,5 мкмоль/л за ≤ 48 ч или 1,5–1,9× за ≤ 7 сут — 1; 2,0–2,9× за ≤ 7 сут — 2; ≥ 3× за ≤ 7 сут, ≥ 353,6 мкмоль/л при остром приросте или начало ЗПТ из-за ОПП — 3. У детей до 18 лет острое снижение eGFR до < 35 мл/мин/1,73 м² — стадия 3. По диурезу: < 0,5 мл/кг/ч 6–<12 ч — 1, ≥ 12 ч — 2; < 0,3 мл/кг/ч ≥ 24 ч или анурия ≥ 12 ч — 3.'));
 
     return S.outcome({
       score: headline,
@@ -156,7 +171,9 @@
     var bilirubin = Math.max(1.0, v.num('bilirubin') / 17.1);
     var inr = Math.max(1.0, v.num('inr'));
     var creatinine = Math.min(Math.max(1.0, v.num('creatinine') / 88.4), 3.0);
-    if (v.checked('dialysis')) {
+    var intermittentDialysis = v.checked('dialysis');
+    var continuousDialysis24h = v.checked('dialysis24h');
+    if (intermittentDialysis || continuousDialysis24h) {
       creatinine = 3.0;
     }
     var sodium = Math.min(Math.max(125.0, v.num('sodium')), 137.0);
@@ -172,8 +189,12 @@
       - 1.83 * (3.5 - albumin) * Math.log(creatinine)
       + 6.0;
     var score = Math.round(raw);
+    var capped = score > 40;
     if (score < 6) {
       score = 6;
+    }
+    if (capped) {
+      score = 40;
     }
 
     var interpretation;
@@ -205,7 +226,12 @@
       S.printf('В формуле: билирубин %.1f мг/дл, МНО %.2f, креатинин %.2f мг/дл, натрий %.0f, альбумин %.1f г/дл',
         bilirubin, inr, creatinine, sodium, albumin),
       tr('Показатели ограничены: билирубин ≥ 1 мг/дл, креатинин ≤ 3 мг/дл, натрий 125–137 ммоль/л, альбумин 1,5–3,5 г/дл.'),
-      v.checked('dialysis') ? tr('Креатинин принят 3,0 мг/дл: диализ ≥ 2 раз за неделю.') : null,
+      capped ? tr('Итоговая оценка ограничена 40 баллами: расчётная величина выше 40.') : null,
+      intermittentDialysis
+        ? tr('Креатинин принят 3,0 мг/дл: диализ ≥ 2 раз за неделю.')
+        : continuousDialysis24h
+          ? tr('Креатинин принят 3,0 мг/дл: непрерывный диализ ≥ 24 часов.')
+          : null,
       tr('MELD 3.0 заменил MELD и MELD-Na в листе ожидания; для динамики используйте одну и ту же формулу.')
     ];
 
@@ -371,7 +397,7 @@
         level: WARN
       },
       {
-        upTo: 10,
+        upTo: 11,
         interpretation: tr('Высокий риск (≥ 5)'),
         recommendation: tr('Интенсивное наблюдение, срочная ЭГДС, обсуждение с хирургом; профилактика рецидива.'),
         level: DANGER
@@ -418,54 +444,23 @@
   });
 
   S.addEvaluator('wellsdvt', function (v, sum) {
-    return S.bands(sum, [
-      {
-        upTo: 0,
-        interpretation: tr('Низкая вероятность ТГВ'),
-        recommendation: tr('Определить D-димер: отрицательный результат позволяет исключить ТГВ без визуализации.'),
-        level: NONE
-      },
-      {
-        upTo: 2,
-        interpretation: tr('Умеренная вероятность ТГВ'),
-        recommendation: tr('D-димер и, при положительном результате, ультразвуковое ангиосканирование вен.'),
-        level: INFO
-      },
-      {
-        upTo: 9,
-        interpretation: tr('Высокая вероятность ТГВ'),
-        recommendation: tr('Ультразвуковое ангиосканирование вен без ожидания D-димера; обсудить начало антикоагуляции.'),
-        level: WARN
-      }
-    ]);
+    var likely = sum >= 2;
+    return S.outcome({
+      score: tr('Сумма баллов: ') + sum,
+      interpretation: likely ? tr("ТГВ вероятен") : tr("ТГВ маловероятен"),
+      recommendation: likely ? tr("По алгоритму NICE NG158 сначала выполняют УЗИ проксимальных вен.") : tr("По алгоритму NICE NG158 сначала оценивают D-димер."),
+      level: likely ? WARN : NONE,
+      scoreValue: sum
+    });
   });
 
   S.addEvaluator('wellspe', function (v, sum) {
-    var score = sum / 2.0;
-
-    var interpretation;
-    var recommendation;
-    var level;
-    if (sum <= 3) {
-      interpretation = tr('Низкая вероятность ТЭЛА');
-      recommendation = tr('Оценить клиническую вероятность по правилу PERC и определить D-димер.');
-      level = NONE;
-    } else if (sum <= 12) {
-      interpretation = tr('Умеренная вероятность ТЭЛА');
-      recommendation = tr('D-димер; при положительном результате — КТ-ангиография лёгочных артерий.');
-      level = INFO;
-    } else {
-      interpretation = tr('Высокая вероятность ТЭЛА');
-      recommendation = tr('КТ-ангиография лёгочных артерий; при нестабильности — эхокардиография и решение о реперфузии.');
-      level = WARN;
-    }
-
+    var likely = sum > 8;
     return S.outcome({
-      score: S.printf('Wells (ТЭЛА): %.1f', score),
-      interpretation: interpretation,
-      recommendation: recommendation,
-      details: [tr('Баллы: 3 — за каждый сильный признак, 1,5 — за слабый (в расчёте удвоены, чтобы не терять половину).')],
-      level: level
+      score: S.printf('Wells (ТЭЛА): %.1f', sum / 2.0),
+      interpretation: likely ? tr("ТЭЛА вероятна") : tr("ТЭЛА маловероятна"),
+      recommendation: likely ? tr("По алгоритму NICE NG158 оценивают показания к КТ-ангиографии лёгочных артерий.") : tr("По алгоритму NICE NG158 сначала оценивают D-димер."),
+      level: likely ? WARN : NONE
     });
   });
 })();

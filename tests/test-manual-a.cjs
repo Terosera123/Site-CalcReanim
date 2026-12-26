@@ -241,18 +241,18 @@ test('RASS field: required radio group in +4 … −5 order plus interpretation 
     '+2 — Возбуждён (частые нецеленаправленные движения, не координируется с респиратором)');
   assert.strictEqual(fs[0].options[3], '+1 — Беспокоен (тревожен, но движения не агрессивные)');
   assert.strictEqual(fs[0].options[4], '0 — В сознании и спокоен');
-  assert.strictEqual(fs[0].options[5], '−1 — Сонлив (просыпается на голос, реагирует глазами)');
-  assert.strictEqual(fs[0].options[6], '−2 — Лёгкая седация (кратковременно просыпается на голос)');
-  assert.strictEqual(fs[0].options[7], '−3 — Умеренная седация (движения или открывание глаз на голос)');
-  assert.strictEqual(fs[0].options[8], '−4 — Глубокая седация (движения или открывание глаз на боль)');
-  assert.strictEqual(fs[0].options[9], '−5 — Не разбудить (нет ответа на голос и боль)');
+  assert.strictEqual(fs[0].options[5], '−1 — Сонливость: открывает глаза на голос и удерживает зрительный контакт ≥ 10 с');
+  assert.strictEqual(fs[0].options[6], '−2 — Лёгкая седация: открывает глаза на голос и удерживает зрительный контакт < 10 с');
+  assert.strictEqual(fs[0].options[7], '−3 — Умеренная седация: движение или открывание глаз на голос без зрительного контакта');
+  assert.strictEqual(fs[0].options[8], '−4 — Глубокая седация: нет реакции на голос, есть движение при физической стимуляции');
+  assert.strictEqual(fs[0].options[9], '−5 — Не пробуждается: нет ответа на голос и физическую стимуляцию');
 
   assert.strictEqual(fs[1].type, 'section');
   assert.strictEqual(fs[1].label, 'Интерпретация уровней');
   assert.deepStrictEqual(fs.slice(2).map(function (f) { return [f.type, f.text, f.tone]; }), [
     ['info', '+1…+4 — Возбуждение (оценить причину и риск)', 'danger'],
-    ['info', '0…−2 — Целевой диапазон седации', 'success'],
-    ['info', '−3…−5 — Глубже цели (оценить адекватность)', 'info']
+    ['info', '0…−2 — От бодрствования до лёгкой седации', 'success'],
+    ['info', '−3…−5 — От умеренной седации до отсутствия ответа', 'info']
   ]);
   assert.strictEqual(buildManualValues(manual('rass')).choice('level'), -1);
 });
@@ -315,7 +315,8 @@ test('NEWS 2 fields: required vitals, temperature units, flags and ACVPU radio',
 
   assert.strictEqual(f.spo2Scale2.type, 'check');
   assert.strictEqual(f.spo2Scale2.label,
-    'ХОБЛ / гиперкапническая дыхательная недостаточность (SpO₂ Scale 2)');
+    'SpO₂ Scale 2: подтверждённая гиперкапническая дыхательная недостаточность — только по клиническому решению');
+  assert.ok(!f.spo2Scale2.label.includes('ХОБЛ'));
   assert(!f.spo2Scale2.defaultChecked);
   assert.strictEqual(f.oxygen.type, 'check');
   assert.strictEqual(f.oxygen.label, 'Дополнительный кислород (+2 балла)');
@@ -664,18 +665,6 @@ test('CURB-65: each criterion alone is one point; five criteria give the maximum
    ===================================================================== */
 
 const RASS_SCORES = [4, 3, 2, 1, 0, -1, -2, -3, -4, -5];
-const RASS_TEXTS = [
-  'Агрессивность — высокий риск для безопасности, немедленная оценка и коррекция',
-  'Очень возбуждён — риск самоповреждения (удаление трубок), активное вмешательство',
-  'Возбуждён — риск десинхронизации с ИВЛ, оценить боль/делирий/гипоксию',
-  'Беспокоен — ГРАНИЦА ЦЕЛЕВОГО ДИАПАЗОНА. Оценить причину (боль, тревога, дискомфорт)',
-  'Спокойное бодрствование — ЦЕЛЬ СЕДАЦИИ',
-  'Сонлив — В ЦЕЛЕВОМ ДИАПАЗОНЕ (лёгкая седация), просыпается на голос',
-  'Лёгкая седация — В ЦЕЛЕВОМ ДИАПАЗОНЕ, кратковременно просыпается на голос',
-  'Умеренная седация — ГЛУБЖЕ ЦЕЛИ, движения/открывание глаз на голос',
-  'Глубокая седация — ГЛУБЖЕ ЦЕЛИ, движения/открывание глаз на боль',
-  'Не разбудить — ГЛУБЖЕ ЦЕЛИ, нет ответа на голос и боль'
-];
 const RASS_LEVELS = [
   L.DANGER, L.DANGER, L.DANGER, L.WARN, L.NONE, L.NONE, L.NONE, L.WARN, L.DANGER, L.DANGER
 ];
@@ -686,7 +675,7 @@ test('RASS: all 10 levels — signed headline, interpretation and colour-derived
     const formatted = score > 0 ? '+' + score : String(score);
     expectOutcome('rass', {level: i}, {
       score: 'Оценка RASS: ' + formatted,
-      interpretation: RASS_TEXTS[i],
+      interpretation: manual('rass').fields[0].options[i],
       recommendation: '',
       details: [],
       level: RASS_LEVELS[i],
@@ -695,7 +684,7 @@ test('RASS: all 10 levels — signed headline, interpretation and colour-derived
   }
 });
 
-test('RASS: target range −2…0 is green, +1/−3 orange, remaining levels red', function () {
+test('RASS: scores −2…0 are green, +1/−3 orange, remaining levels red', function () {
   expectOutcome('rass', {level: 6}, {score: 'Оценка RASS: -2', level: L.NONE, scoreValue: -2});
   expectOutcome('rass', {level: 5}, {score: 'Оценка RASS: -1', level: L.NONE, scoreValue: -1});
   expectOutcome('rass', {level: 4}, {score: 'Оценка RASS: 0', level: L.NONE, scoreValue: 0});
@@ -832,17 +821,31 @@ test('NEWS 2: SpO₂ Scale 1 boundaries', function () {
 });
 
 test('NEWS 2: SpO₂ Scale 2 boundaries (COPD / hypercapnic respiratory failure)', function () {
-  const cases = [
+  const air = [
     [83, 3], [84, 2], [85, 2], [86, 1], [87, 1], [88, 0], [92, 0],
-    [93, 1], [94, 1], [95, 2], [96, 2], [97, 3], [100, 3]
+    [93, 0], [94, 0], [95, 0], [96, 0], [97, 0], [100, 0]
   ];
-  for (const [spo2, expected] of cases) {
+  for (const [spo2, expected] of air) {
     const r = news({spo2: spo2, spo2Scale2: true});
-    assert.strictEqual(r.scoreValue, expected, 'scale2 spo2=' + spo2);
+    assert.strictEqual(r.scoreValue, expected, 'scale2 on air spo2=' + spo2);
+  }
+  // Above 92% Scale 2 points apply only on supplemental oxygen; the
+  // displayed total also includes the 2 points for oxygen itself.
+  const onOxygen = [
+    [83, 5], [84, 4], [86, 3], [88, 2], [92, 2],
+    [93, 3], [94, 3], [95, 4], [96, 4], [97, 5], [100, 5]
+  ];
+  for (const [spo2, expected] of onOxygen) {
+    const r = news({spo2: spo2, spo2Scale2: true, oxygen: true});
+    assert.strictEqual(r.scoreValue, expected, 'scale2 on oxygen spo2=' + spo2);
   }
   // The same value scores differently under the two scales (90 → 3 vs 0).
   assert.strictEqual(news({spo2: 90}).scoreValue, 3);
   assert.strictEqual(news({spo2: 90, spo2Scale2: true}).scoreValue, 0);
+  // RCP example: on air, Scale 2, SpO₂ 97% with all other observations normal.
+  const example = news({spo2: 97, spo2Scale2: true});
+  assert.strictEqual(example.scoreValue, 0);
+  assert.strictEqual(example.interpretation, 'Риск: Низкий (0–4)');
 });
 
 test('NEWS 2: systolic BP boundaries', function () {
@@ -1116,7 +1119,7 @@ test('outcomeBody reproduces the Android ResultActionsView result hierarchy', fu
   assert.strictEqual(Shkala.outcomeBody(evaluateRegistered('curb', {confusion: true, urea: true, rr: true})),
     'Сумма баллов: 3\nРиск: Высокий риск (Класс III)\nЭкстренная госпитализация, рассмотреть ОРИТ');
   assert.strictEqual(Shkala.outcomeBody(evaluateRegistered('rass', {level: 6})),
-    'Оценка RASS: -2\nЛёгкая седация — В ЦЕЛЕВОМ ДИАПАЗОНЕ, кратковременно просыпается на голос');
+    'Оценка RASS: -2\n−2 — Лёгкая седация: открывает глаза на голос и удерживает зрительный контакт < 10 с');
   assert.strictEqual(Shkala.outcomeBody(evaluateRegistered('heart', {
     history: 2, ecg: 2, age: 1, riskFactors: 1, troponin: 1
   })), 'Сумма баллов: 7\nВысокий риск (экстренная госпитализация)');

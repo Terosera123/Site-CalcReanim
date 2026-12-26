@@ -99,7 +99,8 @@ test('sources mirror the Android ScoreSourceView text', () => {
   includes(def('grace').source, 'Arch Intern Med. 2003;163(19):2345–2353.');
   includes(def('bmi').source, 'WHO. Obesity: preventing and managing the global epidemic.');
   includes(def('bmi').source, 'Возрастной балл — дополнение приложения.');
-  includes(def('skf').source, 'KDIGO 2012 Clinical Practice Guideline');
+  includes(def('skf').source, 'KDIGO 2024 Clinical Practice Guideline');
+  includes(def('skf').source, 'Kidney Int. 2024;105(4S):S117–S314.');
   includes(def('skf').source, 'Inker L.A. et al., N Engl J Med. 2021;385:1737–1749.');
   includes(def('infusion').source, 'доза (мкг/кг/мин) × вес (кг) × 60 / концентрация (мкг/мл)');
 });
@@ -401,6 +402,13 @@ test('bedRest and bedRest72 never double-count when both arrive', () => {
   eq(evaluate('caprini', Object.assign({}, base, {bedRest: true, bedRest72: true})).scoreValue, 2);
 });
 
+test('laparoscopic and major surgery never double-count one procedure', () => {
+  const base = {age: 0, weight: 70, height: 170};
+  eq(evaluate('caprini', Object.assign({}, base, {laparoscopic: true})).scoreValue, 2);
+  eq(evaluate('caprini', Object.assign({}, base, {majorSurgery: true})).scoreValue, 2);
+  eq(evaluate('caprini', Object.assign({}, base, {laparoscopic: true, majorSurgery: true})).scoreValue, 2);
+});
+
 test('Caprini validation: age and BMI fields', () => {
   throwsMessage(() => evaluate('caprini', {weight: 70, height: 170}), 'Выберите возраст');
   throwsMessage(() => evaluate('caprini', {age: -1, weight: 70, height: 170}), 'Выберите возраст');
@@ -651,15 +659,20 @@ test('risk levels 0..3 map to minimal/low/moderate/high', () => {
   }
 });
 
-test('age score is +1 for under 18 and 65+, with the app age wording', () => {
-  let r = evaluate('bmi', {age: 17, height: 100, weight: 20});
-  eq(r.scoreValue, 1);
-  eq(r.details[0], 'Возрастной балл: +1 (Детский/подростковый возраст (<18 лет) - риск +1)');
+test('BMI under 18 is not classified by adult cutoffs and receives no risk points', () => {
+  const r = evaluate('bmi', {age: 17, height: 100, weight: 30});
+  eq(r.score, 'ИМТ: 30');
+  eq(r.interpretation, 'Категория: Не классифицируется по взрослым порогам');
   eq(r.recommendation,
-    'Общий риск: 1 балл - Низкий риск\nДля детей используются специальные центильные таблицы');
-  eq(r.level, LEVEL.INFO);
+    'Для лиц младше 18 лет ИМТ оценивают по центильным таблицам с учётом возраста и пола (CDC/ВОЗ). Взрослая классификация и баллы риска не применяются.');
+  deepEq(r.details, []);
+  eq(r.scoreValue, null);
+  assert.ok(!r.interpretation.includes('Ожирение'));
+  assert.ok(!r.recommendation.includes('Общий риск'));
+});
 
-  r = evaluate('bmi', {age: 18, height: 100, weight: 20});
+test('adult BMI age score is +1 only for 65+, with the app age wording', () => {
+  let r = evaluate('bmi', {age: 18, height: 100, weight: 20});
   eq(r.scoreValue, 0);
   eq(r.details[0], 'Возрастной балл: +0 (Взрослый возраст (18-64 года) - риск 0)');
 
@@ -755,49 +768,73 @@ test('MDRD: 79 for male 50 y / 1.0 mg/dL; hint without height and weight', () =>
 });
 
 test('Cockcroft-Gault: male 78, female 66, relative and absolute values', () => {
-  // Male 60 y, 70 kg, 88.4 umol/L, 170 cm -> 77.82 -> 78; relative 74 -> C2.
+  // Male 60 y, 70 kg, 88.4 umol/L, 170 cm -> 77.82 -> 78; relative 74.
   let r = evaluate('skf', {formula: 2, sex: 0, age: 60, weight: 70, height: 170, creatinine: 88.4});
   eq(r.score, 'Клиренс креатинина: 78 мл/мин');
-  eq(r.interpretation, 'Стадия C2 (Незначительно сниженная)');
+  eq(r.interpretation, 'Стадия ХБП не определяется по Cockcroft–Gault');
   eq(r.level, LEVEL.INFO);
+  eq(r.recommendation, 'Кокрофт–Голт — клиренс креатинина для коррекции доз, а не eGFR. Для стадии ХБП выберите CKD-EPI 2021 или MDRD.');
   deepEq(r.details, ['Относительный: 74 мл/мин/1.73м² (ППТ: 1.82 м²)']);
 
   r = evaluate('skf', {formula: 2, sex: 1, age: 60, weight: 70, height: 170, creatinine: 88.4});
   eq(r.score, 'Клиренс креатинина: 66 мл/мин');
-  eq(r.interpretation, 'Стадия C2 (Незначительно сниженная)');
+  eq(r.interpretation, 'Стадия ХБП не определяется по Cockcroft–Gault');
   deepEq(r.details, ['Относительный: 63 мл/мин/1.73м² (ППТ: 1.82 м²)']);
 });
 
-test('Cockcroft-Gault without height stages by absolute clearance, not zero', () => {
+test('Cockcroft-Gault without height does not assign a CKD stage', () => {
   const r = evaluate('skf', {formula: 2, sex: 0, age: 60, weight: 70, creatinine: 88.4});
   eq(r.score, 'Клиренс креатинина: 78 мл/мин');
-  eq(r.interpretation, 'Стадия C2 (Незначительно сниженная)');
+  eq(r.interpretation, 'Стадия ХБП не определяется по Cockcroft–Gault');
   eq(r.level, LEVEL.INFO);
+  eq(r.recommendation, 'Кокрофт–Голт — клиренс креатинина для коррекции доз, а не eGFR. Для стадии ХБП выберите CKD-EPI 2021 или MDRD.');
   deepEq(r.details, ['Укажите рост и вес для расчета относительного клиренса.']);
 });
 
-test('CKD stage boundaries at 90/60/45/30/15 use the rounded value', () => {
+test('Cockcroft-Gault never assigns a CKD stage, even when clearance is severely reduced', () => {
   // CG male 60 y 70 kg, no height: absolute = 5600 / (0.814 * creatinine).
-  // These creatinine values put the rounded absolute clearance on each side
-  // of every stage boundary.
   const cases = [
-    [76.02, 90, 'Стадия C1 (Высокая/оптимальная)', LEVEL.NONE],
-    [76.87, 89, 'Стадия C2 (Незначительно сниженная)', LEVEL.INFO],
-    [113.72, 60, 'Стадия C2 (Незначительно сниженная)', LEVEL.INFO],
-    [115.63, 59, 'Стадия C3а (Умеренно сниженная)', LEVEL.WARN],
-    [151.21, 45, 'Стадия C3а (Умеренно сниженная)', LEVEL.WARN],
-    [154.6, 44, 'Стадия C3б (Существенно сниженная)', LEVEL.WARN],
-    [225.57, 30, 'Стадия C3б (Существенно сниженная)', LEVEL.WARN],
-    [233.21, 29, 'Стадия C4 (Резко сниженная)', LEVEL.DANGER],
-    [443.85, 15, 'Стадия C4 (Резко сниженная)', LEVEL.DANGER],
-    [474.46, 14, 'Стадия C5 (Терминальная почечная недостаточность)', LEVEL.DANGER]
+    [76.02, 90], [76.87, 89], [113.72, 60], [115.63, 59], [151.21, 45],
+    [154.6, 44], [225.57, 30], [233.21, 29], [443.85, 15], [474.46, 14]
   ];
-  for (const [creat, rounded, stage, level] of cases) {
+  for (const [creat, rounded] of cases) {
     const r = evaluate('skf', {formula: 2, sex: 0, age: 60, weight: 70, creatinine: creat});
     eq(r.score, 'Клиренс креатинина: ' + rounded + ' мл/мин', 'creat ' + creat);
+    eq(r.interpretation, 'Стадия ХБП не определяется по Cockcroft–Gault', 'creat ' + creat);
+    eq(r.level, LEVEL.INFO, 'creat ' + creat);
+    assert.ok(!r.recommendation.includes('заместительной'), 'no RRT advice from CG');
+  }
+});
+
+test('CKD-EPI stage boundaries at 90/60/45/30/15 use the rounded eGFR', () => {
+  // Male 60 y; these creatinine values put the rounded relative eGFR on each
+  // side of every stage boundary.
+  const cases = [
+    [84.86, 90, 'Стадия C1 (Высокая/оптимальная)', LEVEL.NONE],
+    [85.65, 89, 'Стадия C2 (Незначительно сниженная)', LEVEL.INFO],
+    [118.7, 60, 'Стадия C2 (Незначительно сниженная)', LEVEL.INFO],
+    [120.36, 59, 'Стадия C3а (Умеренно сниженная)', LEVEL.WARN],
+    [150.51, 45, 'Стадия C3а (Умеренно сниженная)', LEVEL.WARN],
+    [153.32, 44, 'Стадия C3б (Существенно сниженная)', LEVEL.WARN],
+    [210.04, 30, 'Стадия C3б (Существенно сниженная)', LEVEL.WARN],
+    [215.96, 29, 'Стадия C4 (Резко сниженная)', LEVEL.DANGER],
+    [369.22, 15, 'Стадия C4 (Резко сниженная)', LEVEL.DANGER],
+    [390.32, 14, 'Стадия C5 (Терминальная почечная недостаточность)', LEVEL.DANGER]
+  ];
+  for (const [creat, rounded, stage, level] of cases) {
+    const r = evaluate('skf', {formula: 0, sex: 0, age: 60, creatinine: creat});
+    eq(r.score, 'СКФ: ' + rounded + ' мл/мин/1.73м²', 'creat ' + creat);
     eq(r.interpretation, stage, 'creat ' + creat);
     eq(r.level, level, 'creat ' + creat);
   }
+});
+
+test('C5 does not automatically indicate renal replacement therapy', () => {
+  const r = evaluate('skf', {formula: 0, sex: 0, age: 60, creatinine: 390.32});
+  eq(r.score, 'СКФ: 14 мл/мин/1.73м²');
+  eq(r.interpretation, 'Стадия C5 (Терминальная почечная недостаточность)');
+  eq(r.recommendation, 'СКФ <15 (почечная недостаточность). Обсудить с нефрологом; необходимость заместительной почечной терапии определяется клиникой, а не только СКФ.');
+  assert.ok(!r.recommendation.includes('Показания к началу'));
 });
 
 test('SKF defaults: formula 0 (CKD-EPI) and sex 0 (male)', () => {
@@ -805,6 +842,21 @@ test('SKF defaults: formula 0 (CKD-EPI) and sex 0 (male)', () => {
   eq(r.score, 'СКФ: 92 мл/мин/1.73м²');
   eq(r.interpretation, 'Стадия C1 (Высокая/оптимальная)');
   deepEq(r.details, ['Укажите рост и вес для расчета абсолютной СКФ.']);
+});
+
+test('SKF does not apply adult eGFR formulas under 18', () => {
+  for (const formula of [0, 1, 2]) {
+    const r = evaluate('skf', {formula, age: 17, weight: 60, height: 170, creatinine: 88.4});
+    eq(r.score, 'СКФ: --');
+    eq(r.interpretation, 'Требуется педиатрическая формула eGFR');
+    assert.ok(r.recommendation.includes('bedside Schwartz'));
+    deepEq(r.details, []);
+    eq(r.scoreValue, null);
+    assert.ok(!r.interpretation.includes('C1'));
+  }
+  const adult = evaluate('skf', {formula: 0, age: 18, creatinine: 88.4});
+  assert.ok(/^СКФ: \d+/.test(adult.score));
+  assert.ok(!adult.interpretation.includes('педиатрическая'));
 });
 
 test('SKF validation mirrors the activity order and messages', () => {
@@ -947,4 +999,11 @@ if (failures.length) {
   console.log('Failed tests:');
   for (const failure of failures) console.log('  - ' + failure.name);
   process.exitCode = 1;
+}
+
+{
+  const small = evaluateRegistered('infusion', {weight: 50, dose: 0.01, drug: 100, volume: 50});
+  const zero = evaluateRegistered('infusion', {weight: 50, dose: 0, drug: 100, volume: 50});
+  if (!small.score.includes('< 0.05') || !zero.score.includes('0.0'))
+    throw new Error('Positive sub-resolution infusion rate must be distinct from zero');
 }

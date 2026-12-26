@@ -1,4 +1,4 @@
-/* Data-driven scales C: nutrition (NUTRIC, NRS-2002, energy) and cardiology. */
+/* Data-driven scales C: nutrition (mNUTRIC, NRS-2002, energy) and cardiology. */
 (function () {
   'use strict';
   var S = window.Shkala;
@@ -16,7 +16,7 @@
   }
 
   // ------------------------------------------------------------------
-  // Питание: NUTRIC, NRS-2002, энергопотребление
+  // Питание: mNUTRIC, NRS-2002, энергопотребление
   // ------------------------------------------------------------------
 
   S.addEvaluator('nutric', function (v, sum) {

@@ -236,10 +236,10 @@ test('SAPS II required spinners, optional defaults and intro', function () {
   eq(def.intro, 'Используйте НАИХУДШИЕ значения за первые 24 часа в ОРИТ. PaO2/FiO2 оценивается только у пациентов на ИВЛ или CPAP; если пациент не на ИВЛ/CPAP, выберите 0 баллов.');
 });
 
-test('SOFA required fields, unit toggles and optional defaults', function () {
+test('SOFA required fields, unit toggles and remaining optional urine', function () {
   const def = Shkala.manualScales.sofa;
   eq(def.fields.filter(function (f) { return f.required; }).map(function (f) { return f.id; }).join(','),
-    'pao2,fio2,eye,motor,verbal');
+    'pao2,fio2,platelets,bilirubin,creatinine,eye,motor,verbal,cardio');
   const byId = {};
   for (const f of def.fields) if (f.id) byId[f.id] = f;
   eq(byId.pao2.unitPrefKey, 'UNIT_PAO2');
@@ -248,17 +248,23 @@ test('SOFA required fields, unit toggles and optional defaults', function () {
   assert.ok(byId.bilirubin.units && byId.bilirubin.units.length === 2);
   eq(byId.creatinine.unitPrefKey, 'UNIT_CREATININE');
   assert.ok(byId.creatinine.units && byId.creatinine.units.length === 2);
-  assert.ok(byId.platelets.optional && byId.bilirubin.optional &&
-    byId.creatinine.optional && byId.urine.optional);
+  assert.ok(!byId.platelets.optional && !byId.bilirubin.optional &&
+    !byId.creatinine.optional && byId.urine.optional);
   eq(byId.urine.label, Shkala.r('sofa_urine_label'));
   eq(byId.urine.placeholder, Shkala.r('sofa_urine_hint'));
+  eq(byId.fio2.min, 21);
+  eq(byId.fio2.max, 100);
   eq(byId.verbal.label, Shkala.r('ui_verbal_responses')); // SOFA uses «Речевые реакции:»
-  eq(byId.cardio.options[0], 'Выберите вариант, 0');
-  eq(byId.cardio.options.length, 6);
+  eq(byId.cardio.required, true);
+  eq(byId.cardio.placeholder, 'Выберите вариант');
+  eq(byId.cardio.options.length, 5);
+  assert.ok(byId.cardio.options[0].startsWith('Нет гипотензии'));
   const v = buildManualValues(def, { eye: 0, motor: 0, verbal: 0, pao2: 450, fio2: 100 });
   eq(v.checked('respSupport'), false);
-  eq(v.choice('cardio'), 0);
+  eq(v.choice('cardio'), -1);
   eq(v.has('platelets'), false);
+  eq(v.has('bilirubin'), false);
+  eq(v.has('creatinine'), false);
   eq(v.has('urine'), false);
 });
 
@@ -268,6 +274,8 @@ test('MODS required fields and GCS labels', function () {
     'cardio,pao2,fio2,renal,hepatic,hematologic,eye,motor,verbal');
   const byId = {};
   for (const f of def.fields) if (f.id) byId[f.id] = f;
+  eq(byId.fio2.min, 21);
+  eq(byId.fio2.max, 100);
   eq(byId.verbal.label, Shkala.r('ui_verbal_response'));
   eq(byId.cardio.options.length, 5);
   eq(byId.cardio.options[0], 'PAR 10 и менее, 0');
@@ -369,14 +377,14 @@ test('APACHE II: default GCS 15 gives 0 points and the minimal-risk wording', fu
   assert.ok(!o.details.join('\n').includes('САД:'), 'the MAP line must not say САД');
 });
 
-test('APACHE II: reference patient from ApacheIiCalculatorTest totals 37 and is EXTREME', function () {
+test('APACHE II: reference patient from ApacheIiCalculatorTest totals 36 and is EXTREME', function () {
   const o = outcome('apache', apache(Object.assign({
     age: 70, temperature: 39.0, map: 60, hr: 130, rr: 30,
     pao2: 60, ph: 7.20, sodium: 155, potassium: 6.0,
     creatinine: 176.8, hematocrit: 50, leukocytes: 20
   }, gcs(10))));
-  eq(o.scoreValue, 37);
-  eq(o.score, 'Общий балл APACHE II: 37');
+  eq(o.scoreValue, 36);
+  eq(o.score, 'Общий балл APACHE II: 36');
   eq(o.interpretation, 'Крайне высокий риск летальности (>80%)');
   eq(o.level, DANGER);
   eq(o.details.join('\n'), [
@@ -385,7 +393,7 @@ test('APACHE II: reference patient from ApacheIiCalculatorTest totals 37 and is 
     'Температура: 3 б.',
     'Среднее АД: 2 б.',
     'ЧСС: 2 б.',
-    'ЧД: 2 б.',
+    'ЧД: 1 б.',
     'Оксигенация: 3 б.',
     'КЩС: 3 б.',
     'Натрий: 2 б.',
@@ -453,8 +461,8 @@ test('APACHE II: heart rate bands', function () {
 
 test('APACHE II: respiratory rate bands', function () {
   const cases = [
-    [5, 4], [6, 2], [9, 2], [10, 1], [11, 1], [12, 0], [24, 0],
-    [25, 2], [34, 2], [35, 3], [49, 3], [50, 4]
+    [0, 4], [5, 4], [6, 2], [9, 2], [10, 1], [11, 1], [12, 0], [24, 0],
+    [25, 1], [34, 1], [35, 3], [49, 3], [50, 4]
   ];
   for (const [value, pts] of cases) eq(apacheScore({ rr: value }), pts, 'RR ' + value);
 });
@@ -565,12 +573,13 @@ test('APACHE II: GCS sum, deficit and required GCS validation', function () {
   expectError('apache', { eye: 9, motor: 0, verbal: 0 }, msg);
 });
 
-test('APACHE II: non-positive values contribute 0, not the worst band', function () {
+test('APACHE II: invalid negatives and blanks contribute 0; explicit RR 0 scores 4', function () {
   const zeros = {
-    temperature: 0, map: 0, hr: 0, rr: 0, sodium: 0, potassium: 0,
+    temperature: 0, map: 0, hr: 0, sodium: 0, potassium: 0,
     creatinine: 0, hematocrit: 0, leukocytes: 0, pao2: 0, ph: 0
   };
   eq(apacheScore(zeros), 0);
+  eq(apacheScore({ rr: 0 }), 4);
   eq(apacheScore({ temperature: -1, map: -1, hr: -1, rr: -1, sodium: -1,
     potassium: -1, creatinine: -1, hematocrit: -1, leukocytes: -1, pao2: -1, ph: -1 }), 0);
 });
@@ -630,7 +639,7 @@ test('SAPS II: every spinner index carries the score from the Android array', fu
     age: [0, 7, 12, 15, 16, 18],
     hr: [0, 2, 4, 7, 11],
     sbp: [0, 2, 5, 13],
-    temp: [0, 3, 3],
+    temp: [0, 3],
     paf: [0, 6, 9, 11],
     urine: [0, 4, 11],
     bun: [0, 6, 10],
@@ -647,6 +656,13 @@ test('SAPS II: every spinner index carries the score from the Android array', fu
       eq(outcome('saps', saps({ [id]: idx })).scoreValue, pts, id + '[' + idx + ']');
     });
   }
+});
+
+test('SAPS II: temperature <39°C scores 0 and >=39°C scores 3', function () {
+  const temp = Shkala.manualScales.saps.fields.find(function (f) { return f.id === 'temp'; });
+  assert.deepStrictEqual(temp.options, ['<39.0°C, 0', '≥39.0°C, 3']);
+  eq(outcome('saps', saps({ temp: 0 })).scoreValue, 0);
+  eq(outcome('saps', saps({ temp: 1 })).scoreValue, 3);
 });
 
 test('SAPS II: GCS bands contribute 0/5/7/13/26', function () {
@@ -739,7 +755,10 @@ test('SAPS II: missing or out-of-range required spinners are rejected', function
 // SOFA
 // ============================================================================
 
-const SOFA_DEFAULTS = { eye: 0, motor: 0, verbal: 0, pao2: 450, fio2: 100 };
+const SOFA_DEFAULTS = {
+  eye: 0, motor: 0, verbal: 0, pao2: 450, fio2: 100,
+  platelets: 150, bilirubin: 20, creatinine: 88.4, cardio: 0
+};
 function sofa(extra) {
   return Object.assign({}, SOFA_DEFAULTS, extra || {});
 }
@@ -839,16 +858,19 @@ test('SOFA: liver (bilirubin) bands in mkmol/L with exact description bounds', f
   assert.ok(detail(o, '• Печень: ').includes('≥206 мкмоль/л'));
 });
 
-test('SOFA: coagulation (platelets) bands, including the <= 0 guard', function () {
+test('SOFA: coagulation bands, including zero platelets as severe thrombocytopenia', function () {
   const cases = [
-    [150, 0], [149, 1], [100, 1], [99, 2], [50, 2], [49, 3], [20, 3], [19, 4]
+    [150, 0], [149, 1], [100, 1], [99, 2], [50, 2], [49, 3], [20, 3], [19, 4], [0, 4]
   ];
   for (const [plt, pts] of cases) {
     const o = outcome('sofa', sofa({ platelets: plt }));
     eq(o.scoreValue, pts, 'platelets ' + plt);
   }
-  eq(sofaScore({ platelets: 0 }), 0, 'an empty/zero platelet value is not scored as <20');
-  eq(sofaScore({ platelets: -10 }), 0);
+  const zero = outcome('sofa', sofa({ platelets: 0 }));
+  eq(zero.scoreValue, 4, 'explicit zero platelets score 4');
+  assert.ok(detail(zero, '• Коагуляция: ').includes('Тяжелая тромбоцитопения'));
+  expectError('sofa', sofa({ platelets: -10 }),
+    Shkala.r('scale_field_required', Shkala.r('ui_platelets_10_l')));
 });
 
 test('SOFA: renal creatinine bands in mkmol/L with exact description bounds', function () {
@@ -898,17 +920,17 @@ test('SOFA: explicit-zero urine regression from ManualCalcScreensRegressionTest'
   eq(outcome('sofa', sofa(Object.assign({ urine: 250 }, base))).scoreValue, 5);
 });
 
-test('SOFA: cardiovascular spinner maps 0..5 to 0,0,1,2,3,4 points', function () {
-  const expected = [0, 0, 1, 2, 3, 4];
+test('SOFA: cardiovascular choices map 0..4 to 0,1,2,3,4 points', function () {
+  const expected = [0, 1, 2, 3, 4];
   expected.forEach(function (pts, idx) {
     const o = outcome('sofa', sofa({ cardio: idx }));
     eq(o.scoreValue, pts, 'cardio index ' + idx);
   });
-  let o = outcome('sofa', sofa({ cardio: 1 }));
+  let o = outcome('sofa', sofa({ cardio: 0 }));
   eq(detail(o, '• Сердечно-сосудистая: '), '• Сердечно-сосудистая: Норма (АДср ≥70 mmHg)');
-  o = outcome('sofa', sofa({ cardio: 2 }));
+  o = outcome('sofa', sofa({ cardio: 1 }));
   eq(detail(o, '• Сердечно-сосудистая: '), '• Сердечно-сосудистая: Гипотензия (АДср <70 mmHg)');
-  o = outcome('sofa', sofa({ cardio: 5 }));
+  o = outcome('sofa', sofa({ cardio: 4 }));
   eq(detail(o, '• Сердечно-сосудистая: '), '• Сердечно-сосудистая: Высокие дозы вазопрессоров');
 });
 
@@ -920,20 +942,20 @@ test('SOFA: risk bands, wording and levels at every boundary', function () {
       '⚠️ УМЕРЕННЫЙ РИСК (15-20%)', WARN],
     [8, Object.assign({ pao2: 50, fio2: 100, respSupport: true }, gcs(5)),
       '⚠️ УМЕРЕННЫЙ РИСК (15-20%)', WARN],
-    [9, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 2 }, gcs(5)),
+    [9, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 1 }, gcs(5)),
       '⚠️ УМЕРЕННЫЙ РИСК (15-20%)', WARN],
-    [10, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 3 }, gcs(5)),
+    [10, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 2 }, gcs(5)),
       '⚠️ ВЫСОКИЙ РИСК (40-50%)', DANGER],
-    [12, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 5 }, gcs(5)),
+    [12, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 4 }, gcs(5)),
       '⚠️ ВЫСОКИЙ РИСК (40-50%)', DANGER],
-    [13, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 5, platelets: 149 }, gcs(5)),
+    [13, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 4, platelets: 149 }, gcs(5)),
       '⚠️ ОЧЕНЬ ВЫСОКИЙ РИСК (50-60%)', DANGER],
-    [14, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 5, platelets: 99 }, gcs(5)),
+    [14, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 4, platelets: 99 }, gcs(5)),
       '⚠️ ОЧЕНЬ ВЫСОКИЙ РИСК (50-60%)', DANGER],
-    [15, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 5, platelets: 49 }, gcs(5)),
+    [15, Object.assign({ pao2: 50, fio2: 100, respSupport: true, cardio: 4, platelets: 49 }, gcs(5)),
       '⚠️ КРАЙНЕ ВЫСОКИЙ РИСК (>80%)', DANGER],
     [24, Object.assign({
-      pao2: 50, fio2: 100, respSupport: true, cardio: 5,
+      pao2: 50, fio2: 100, respSupport: true, cardio: 4,
       bilirubin: 206, platelets: 19, creatinine: 442, urine: 0
     }, gcs(5)), '⚠️ КРАЙНЕ ВЫСОКИЙ РИСК (>80%)', DANGER]
   ];
@@ -955,7 +977,35 @@ test('SOFA: validation order and exact Android messages', function () {
   expectError('sofa', { eye: 0, motor: 0, verbal: 0, pao2: -50, fio2: 100 }, 'Пожалуйста, введите PaO₂ и FiO₂');
   expectError('sofa', { eye: 0, motor: 0, verbal: 0, pao2: 450, fio2: 0 }, 'Пожалуйста, введите PaO₂ и FiO₂');
   expectError('sofa', { eye: 0, motor: 0, verbal: 0, pao2: 450, fio2: -1 }, 'Пожалуйста, введите PaO₂ и FiO₂');
+  // FiO2 is a percentage (21-100), not a fraction 0.5.
+  const rangeMessage = Shkala.r('scale_field_out_of_range', 'FiO₂', '21', '100');
+  expectError('sofa', { eye: 0, motor: 0, verbal: 0, pao2: 450, fio2: 0.5 }, rangeMessage);
+  expectError('sofa', { eye: 0, motor: 0, verbal: 0, pao2: 100, fio2: 0.5, respSupport: true }, rangeMessage);
+  expectError('sofa', { eye: 0, motor: 0, verbal: 0, pao2: 450, fio2: 20.9 }, rangeMessage);
+  expectError('sofa', { eye: 0, motor: 0, verbal: 0, pao2: 450, fio2: 100.1 }, rangeMessage);
+  eq(sofaScore({ pao2: 84, fio2: 21 }), 0);
+  eq(sofaScore({ pao2: 400, fio2: 100 }), 0);
+  eq(sofaScore({ pao2: 100, fio2: 50, respSupport: true }), 2);
   expectError('sofa', { eye: 0, motor: 0, verbal: -1, pao2: 450, fio2: 100 }, 'Пожалуйста, выберите все значения ШКГ');
+
+  const choiceMessage = Shkala.r('scale_choice_required', Shkala.r('ui_cardiovascular_system'));
+  expectError('sofa', {
+    eye: 0, motor: 0, verbal: 0, pao2: 450, fio2: 100,
+    platelets: 150, bilirubin: 20, creatinine: 88.4
+  }, choiceMessage);
+  expectError('sofa', sofa({ cardio: -1 }), choiceMessage);
+  expectError('sofa', sofa({ platelets: NaN }),
+    Shkala.r('scale_field_required', Shkala.r('ui_platelets_10_l')));
+  expectError('sofa', sofa({ platelets: -10 }),
+    Shkala.r('scale_field_required', Shkala.r('ui_platelets_10_l')));
+  expectError('sofa', sofa({ bilirubin: NaN }),
+    Shkala.r('scale_field_required', Shkala.r('ui_bilirubin')));
+  expectError('sofa', sofa({ bilirubin: -1 }),
+    Shkala.r('scale_field_required', Shkala.r('ui_bilirubin')));
+  expectError('sofa', sofa({ creatinine: NaN }),
+    Shkala.r('scale_field_required', Shkala.r('ui_creatinine_2')));
+  expectError('sofa', sofa({ creatinine: -1 }),
+    Shkala.r('scale_field_required', Shkala.r('ui_creatinine_2')));
 });
 
 // ============================================================================
@@ -1087,6 +1137,10 @@ test('MODS: validation order and exact Android messages', function () {
   expectError('mods', Object.assign({}, noGcs, gcs(15), { pao2: 0, fio2: 40 }), gasMsg);
   expectError('mods', Object.assign({}, noGcs, gcs(15), { pao2: 90, fio2: 0 }), gasMsg);
   expectError('mods', Object.assign({}, noGcs, gcs(15), { pao2: 90, fio2: -40 }), gasMsg);
+  expectError('mods', Object.assign({}, noGcs, gcs(15), { pao2: 100, fio2: 0.5 }),
+    Shkala.r('scale_field_out_of_range', 'FiO₂', '21', '100'));
+  expectError('mods', Object.assign({}, noGcs, gcs(15), { pao2: 100, fio2: 100.1 }),
+    Shkala.r('scale_field_out_of_range', 'FiO₂', '21', '100'));
 });
 
 // ============================================================================
@@ -1136,12 +1190,14 @@ test('SMART-COP: oxygenation thresholds depend on age and ANY criterion gives 2 
   eq(smartScore({ age: 60, pao2: 59 }), 2);
   eq(smartScore({ age: 60, pao2: 60 }), 0);
 
-  // SpO2: < 94 before/at 50; < 90 after 50.
+  // SpO2: ≤93 at or below age 50; ≤90 above age 50.
   eq(smartScore({ spo2: 93 }), 2);
   eq(smartScore({ spo2: 94 }), 0);
   eq(smartScore({ age: 60, spo2: 93 }), 0);
   eq(smartScore({ age: 60, spo2: 89 }), 2);
-  eq(smartScore({ age: 60, spo2: 90 }), 0);
+  eq(smartScore({ age: 60, spo2: 90 }), 2);
+  eq(smartScore({ age: 60, spo2: 90.1 }), 0);
+  eq(smartScore({ age: 50, spo2: 93.1 }), 0);
 
   // PaO2/FiO2: < 333 before/at 50; < 250 after 50.
   eq(smartScore({ pf: 300 }), 2);
@@ -1229,6 +1285,8 @@ const PORT_POINTS = {
   renal: 10, alteredMental: 20, rr30: 20, sbp90: 20, temperature: 15, pulse125: 10,
   ph: 30, bun: 20, sodium: 20, glucose: 10, hct: 10, hypoxia: 10, effusion: 10
 };
+// Step 1 of Fine's rule: comorbidity and examination only.
+const PORT_CLASS_I_EXCLUSIONS = Object.keys(PORT_POINTS).slice(1, 11);
 
 function port(extra) {
   return Object.assign({}, extra);
@@ -1287,10 +1345,34 @@ test('PORT: every risk checkbox adds its Android point value', function () {
   for (const id of Object.keys(PORT_POINTS)) {
     const o = portOutcome({ age: 40, [id]: true });
     eq(o.scoreValue, 40 + PORT_POINTS[id], id + ' points');
-    assert.notStrictEqual(o.interpretation, 'Класс риска: I — низкий риск',
-      id + ' must prevent class I');
+    if (PORT_CLASS_I_EXCLUSIONS.indexOf(id) >= 0) {
+      assert.notStrictEqual(o.interpretation, 'Класс риска: I — низкий риск',
+        id + ' must prevent class I');
+    } else {
+      eq(o.interpretation, 'Класс риска: I — низкий риск',
+        id + ' must not prevent class I');
+    }
   }
   eq(Object.keys(PORT_POINTS).length, 18);
+});
+
+test('PORT: isolated laboratory abnormality does not exclude class I', function () {
+  // Fine 1997 step 1: 45-year-old man with only BUN elevated scores 65
+  // but remains class I because BUN is not a step 1 criterion.
+  const o = portOutcome({ age: 45, bun: true });
+  eq(o.scoreValue, 65);
+  eq(o.interpretation, 'Класс риска: I — низкий риск');
+  eq(o.recommendation, Shkala.r('port_rec_1'));
+  eq(o.level, NONE);
+});
+
+test('PORT: nursing home adds 10 points but does not exclude class I', function () {
+  // Nursing home is a step 2 point, not a step 1 exclusion.
+  const o = portOutcome({ age: 45, nursingHome: true });
+  eq(o.scoreValue, 55);
+  eq(o.interpretation, 'Класс риска: I — низкий риск');
+  eq(o.recommendation, Shkala.r('port_rec_1'));
+  eq(o.level, NONE);
 });
 
 test('PORT: all eighteen risk factors at age 70 give 355 and class V', function () {

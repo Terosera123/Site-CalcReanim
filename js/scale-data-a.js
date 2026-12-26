@@ -94,9 +94,10 @@
         level: S.LEVEL_NONE
       });
     }
-    // HCO3 is reconstructed from BE as 24 + BE when bicarbonate was not entered.
-    var hco3FromBe = isNaN(enteredHco3);
-    var hco3 = hco3FromBe ? 24.0 + be : enteredHco3;
+    // Estimate missing HCO3 from pH and pCO2 (Henderson-Hasselbalch).
+    // HCO3 ~= 24 + BE is inaccurate, especially during acidemia.
+    var hco3Calculated = isNaN(enteredHco3);
+    var hco3 = hco3Calculated ? 0.03 * pco2 * Math.pow(10, ph - 6.1) : enteredHco3;
 
     var headline;
     var recommendation;
@@ -108,10 +109,22 @@
     var hypocapnia = pco2 < 35;
     var lowBicarbonate = hco3 < 22;
     var highBicarbonate = hco3 > 26;
+    // Acute respiratory acidosis raises HCO3 by about 1 mmol/L per 10 mm Hg
+    // rise in pCO2. Allow 2 mmol/L for the approximate compensation rules.
+    var acuteExpectedHco3Min = 24.0 + Math.max(0.0, pco2 - 40.0) / 10.0;
+    var compensationTolerance = 2.0;
+    var belowAcuteRespiratoryCompensation =
+      hypercapnia && hco3 < acuteExpectedHco3Min - compensationTolerance;
+    var normalAcidBase = !acidemia && !alkalemia && !hypercapnia &&
+      !hypocapnia && !lowBicarbonate && !highBicarbonate;
+    var beOpposesBicarbonate = !isNaN(be) &&
+      ((be < -2 && hco3 > 26) || (be > 2 && hco3 < 22));
+    var beDiscordantWithNormalGas = normalAcidBase && !isNaN(be) && Math.abs(be) > 2;
+    var beMismatch = beOpposesBicarbonate || beDiscordantWithNormalGas;
 
     if (acidemia) {
       level = ph < 7.20 ? S.LEVEL_DANGER : S.LEVEL_WARN;
-      if (hypercapnia && lowBicarbonate) {
+      if (belowAcuteRespiratoryCompensation) {
         headline = tr('Смешанный ацидоз: респираторный и метаболический');
         recommendation = tr('Искать обе причины одновременно: гиповентиляцию (угнетение дыхания, обструкция, усталость) и накопление кислот (лактат, кетоны, уремия, токсины).');
       } else if (hypercapnia) {
@@ -165,17 +178,24 @@
       }
     }
 
+    if (beMismatch) {
+      headline = tr('Несогласованные показатели КЩС');
+      recommendation = tr('Перепроверить показатели и оценить КЩС в динамике.');
+      level = Math.max(level, S.LEVEL_WARN);
+    }
+
     var details = [];
     var interpretation = '';
-    if (hco3FromBe) {
-      details.push(trf('HCO₃⁻ рассчитан по BE: %.1f ммоль/л (24 + BE)', hco3));
-    } else if (!isNaN(be)) {
+    if (hco3Calculated) {
+      details.push(trf('HCO₃⁻ рассчитан по pH и pCO₂ (уравнение Гендерсона–Хассельбаля): %.1f ммоль/л', hco3));
+    }
+    if (!isNaN(be)) {
       var component = be < -2 ? tr('метаболический ацидоз')
         : be > 2 ? tr('метаболический алкалоз')
           : tr('метаболический компонент в норме');
       details.push(trf('BE: %.1f ммоль/л — %s (норма от −2 до +2)', be, component));
-      if ((be < -2 && hco3 > 26) || (be > 2 && hco3 < 22)) {
-        details.push(tr('HCO₃⁻ и BE указывают в разные стороны — перепроверить показатели.'));
+      if (beMismatch) {
+        details.push(tr('HCO₃⁻ и BE не согласуются — перепроверить показатели.'));
       }
     }
     var findings = [];
@@ -407,6 +427,23 @@
   // ------------------------------------------------------------------
 
   S.addEvaluator('nihss', function (v, sum) {
+    var required = [
+      'loc', 'questions', 'commands', 'gaze', 'visual', 'face',
+      'arm_left', 'arm_right', 'leg_left', 'leg_right', 'ataxia',
+      'sensory', 'language', 'dysarthria', 'extinction'
+    ];
+    for (var i = 0; i < required.length; i++) {
+      if (!v.hasChoice(required[i])) throw new Error(tr('Пожалуйста, заполните все поля'));
+    }
+    if (v.choice('arm_left') === 5 || v.choice('arm_right') === 5 ||
+        v.choice('leg_left') === 5 || v.choice('leg_right') === 5 ||
+        v.choice('ataxia') === 3 || v.choice('dysarthria') === 3) {
+      return S.outcome({
+        score: tr('NIHSS: неполная оценка'),
+        interpretation: tr('Есть пункт UN. Полную сумму NIHSS и степень тяжести определить нельзя.'),
+        level: S.LEVEL_WARN
+      });
+    }
     if (sum === 0) {
       return scoreOutcome(sum, tr('Неврологического дефицита нет'),
         tr('Повторить оценку при изменении состояния.'), S.LEVEL_NONE);
@@ -456,7 +493,14 @@
   // ------------------------------------------------------------------
 
   S.addEvaluator('wfns', function (v, sum) {
-    var gcs = Math.round(v.num('gcs'));
+    var gcs = v.num('gcs');
+    if (!Number.isInteger(gcs)) {
+      return S.outcome({
+        score: tr('Расчёт недоступен'),
+        interpretation: tr('Введите целые значения для баллов и частоты дыхания.'),
+        level: S.LEVEL_WARN
+      });
+    }
     var deficit = v.choice('deficit') === 1;
     if (gcs >= 15 && deficit) {
       return S.outcome({
@@ -553,14 +597,18 @@
     var fio2 = v.num('fio2') / 100.0;
     var rr = v.num('rr');
     var rox = (spo2 / fio2) / rr;
+    var times = [tr('2 ч'), tr('6 ч'), tr('12 ч')];
+    var failureThresholds = [2.85, 3.47, 3.85];
+    var time = v.choice('time', times.length);
+    var failureThreshold = failureThresholds[time];
     var interpretation;
     var recommendation;
     var level;
     if (rox >= 4.88) {
       interpretation = tr('Высокая вероятность успеха');
-      recommendation = tr('Продолжить высокопоточную терапию и переоценить через 6–12 часов.');
+      recommendation = tr('Продолжить высокопоточную терапию и оценивать ROX в динамике; при ухудшении пересмотреть респираторную поддержку.');
       level = S.LEVEL_NONE;
-    } else if (rox >= 3.85) {
+    } else if (rox >= failureThreshold) {
       interpretation = tr('Промежуточная зона');
       recommendation = tr('Переоценить через 1–2 часа; при ухудшении обсудить переход на НИВЛ или интубацию.');
       level = S.LEVEL_WARN;
@@ -575,7 +623,7 @@
       recommendation: recommendation,
       details: [
         tr('ROX = (SpO₂ / FiO₂) / ЧД'),
-        tr('Пороги 4,88 и 3,85 относятся к оценке через 2, 6 и 12 часов от начала терапии.')
+        S.printf('Время от начала HFNC: %s. Порог неудачи: ROX < %.2f; успех: ROX ≥ 4,88.', times[time], failureThreshold)
       ],
       level: level
     });
@@ -586,6 +634,13 @@
   // ------------------------------------------------------------------
 
   S.addEvaluator('hacor', function (v, sum) {
+    if (v.choice('pf') === 3 || v.choice('rr') === 3) {
+      return S.outcome({
+        score: tr('HACOR: требуется уточнение'),
+        interpretation: tr('Выберите точный диапазон PaO₂/FiO₂ и частоты дыхания.'),
+        level: S.LEVEL_WARN
+      });
+    }
     if (sum <= 5) {
       return scoreOutcome(sum, tr('Низкий риск неудачи НИВЛ'),
         tr('Продолжить НИВЛ и переоценить через 1–2 часа.'), S.LEVEL_NONE);
@@ -605,19 +660,19 @@
     var level;
     if (sum >= 7) {
       interpretation = tr('Состояние удовлетворительное');
-      recommendation = tr('Обычный уход, контакт «кожа к коже», наблюдение.');
+      recommendation = tr('Обычный уход, контакт «кожа к коже», наблюдение; при ухудшении оценить состояние и начать помощь по протоколу, не ориентируясь только на сумму Apgar.');
       level = S.LEVEL_NONE;
     } else if (sum >= 4) {
       interpretation = tr('Умеренное угнетение');
-      recommendation = tr('Согревание, тактильная стимуляция, санация дыхательных путей; при сохранении оценки < 7 через 5 минут — респираторная поддержка.');
+      recommendation = tr('Оценить клиническое состояние новорождённого (ЧСС, дыхание, тонус). Необходимость и этапы помощи определяются клиническим состоянием и протоколом NRP, а не суммой Apgar.');
       level = S.LEVEL_WARN;
     } else {
       interpretation = tr('Тяжёлое угнетение');
-      recommendation = tr('Реанимация новорождённого по протоколу: вентиляция, оксигенация, при необходимости — непрямой массаж сердца.');
+      recommendation = tr('Сумма Apgar не определяет необходимость и этапы реанимации. Оценить клиническое состояние новорождённого и действовать по протоколу NRP с учётом ЧСС, дыхания и тонуса.');
       level = S.LEVEL_DANGER;
     }
     return scoreOutcome(sum, interpretation, recommendation, level, [
-      tr('Оценка 0–3 через 5 минут или длительная реанимация — основание для оценки неврологического статуса в динамике.')
+      tr('Apgar — оценка состояния новорождённого, а не руководство по реанимации; решение о помощи принимают по ЧСС, дыханию и тонусу.')
     ]);
   });
 

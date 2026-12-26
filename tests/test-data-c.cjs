@@ -82,8 +82,15 @@ test('all 8 tags evaluate with minimum inputs and return a non-empty score', () 
 });
 
 // ---------------------------------------------------------------------
-// Питание: NUTRIC
+// Питание: mNUTRIC
 // ---------------------------------------------------------------------
+
+test('nutric: implementation is explicitly labelled as modified mNUTRIC without IL-6', () => {
+  const scale = Shkala.scaleByTag('nutric');
+  assert.strictEqual(scale.title, 'mNUTRIC');
+  assert.ok(scale.subtitle.includes('без ИЛ-6'));
+  assert.ok(scale.source.includes('de Vries'));
+});
 
 test('nutric: 0 points -> low risk, scoreValue 0', () => {
   outcome('nutric', {}, {
@@ -178,6 +185,17 @@ test('nrs2002: max 7 points -> risk present', () => {
     level: L.WARN,
     scoreValue: 7
   });
+});
+
+test('nrs2002: nutritional-status options include intake and impaired-condition BMI criteria', () => {
+  const nutrition = Shkala.scaleByTag('nrs2002').fields.find(f => f.id === 'nutrition');
+  assert.strictEqual(nutrition.options.length, 4);
+  assert.ok(nutrition.options[1].includes('потребление пищи'));
+  assert.ok(nutrition.options[1].includes('50–75%'));
+  assert.ok(nutrition.options[2].includes('с нарушением общего состояния'));
+  assert.ok(nutrition.options[2].includes('25–50%'));
+  assert.ok(nutrition.options[3].includes('> 15%'));
+  assert.ok(nutrition.options[3].includes('0–25%'));
 });
 
 // ---------------------------------------------------------------------

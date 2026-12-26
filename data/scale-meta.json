@@ -11,8 +11,8 @@
     "HEMO": {"label":"Коагуляция","description":"ISTH DIC, 4T (гепарин-индуцированная тромбоцитопения)","hero":"bg_hero_hemo","color":"cat_hemo","soft":"cat_hemo_soft"},
     "GI": {"label":"ЖКТ","description":"Glasgow-Blatchford, Rockall, BISAP","hero":"bg_hero_renal","color":"cat_renal","soft":"cat_renal_soft"},
     "VTE": {"label":"ВТЭО","description":"Caprini, Padua, Wells (ТГВ и ТЭЛА)","hero":"bg_hero_hemo","color":"cat_hemo","soft":"cat_hemo_soft"},
-    "NUTR": {"label":"Питание","description":"ИМТ, NUTRIC, NRS-2002, расчёт калорий и белка","hero":"bg_hero_meta","color":"cat_meta","soft":"cat_meta_soft"},
-    "DOSE": {"label":"Дозы","description":"Инфузионный калькулятор, клиренс, конверсия опиоидов","hero":"bg_hero_icu","color":"cat_icu","soft":"cat_icu_soft"},
+    "NUTR": {"label":"Питание","description":"ИМТ, mNUTRIC, NRS-2002, расчёт калорий и белка","hero":"bg_hero_meta","color":"cat_meta","soft":"cat_meta_soft"},
+    "DOSE": {"label":"Дозы","description":"Инфузионный калькулятор, клиренс, оценка опиоидной нагрузки (MME)","hero":"bg_hero_icu","color":"cat_icu","soft":"cat_icu_soft"},
     "TRAUMA": {"label":"Травма","description":"ISS, RTS, формула Паркленда","hero":"bg_hero_alert","color":"cat_alert","soft":"cat_alert_soft"},
     "PEDS": {"label":"Педиатрия","description":"PEWS, APGAR, Silverman–Andersen","hero":"bg_hero_peds","color":"cat_peds","soft":"cat_peds_soft"}
   },
@@ -59,10 +59,10 @@
       "category":"NEURO",
       "icon":"ic_scale_rass",
       "fields": [
-        {"id":"face","label":"Выражение лица","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — спокойное лицо","1 — напряжение мышц лица","2 — гримаса, сжатые зубы"],"optionPoints":[0,1,2],"units":null},
-        {"id":"movement","label":"Движения тела","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — движений нет или обычные движения","1 — защитные движения, вздрагивание","2 — беспокойство, попытки сесть, необоснованные движения"],"optionPoints":[0,1,2],"units":null},
-        {"id":"tension","label":"Напряжение мышц","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — мышцы расслаблены","1 — напряжение мышц, ригидность","2 — выраженное напряжение, сжатие пальцев"],"optionPoints":[0,1,2],"units":null},
-        {"id":"vent","label":"Синхронность с аппаратом ИВЛ или вокализация","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — терпит аппарат / спокоен, беззвучно","1 — покашливание, вздохи, стоны","2 — борется с аппаратом, крик, плач"],"optionPoints":[0,1,2],"units":null}
+        {"id":"face","label":"Выражение лица","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — спокойное лицо","1 — напряжение мышц лица","2 — гримаса, сжатые зубы"],"optionPoints":[0,1,2],"units":null},
+        {"id":"movement","label":"Движения тела","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — движений нет или обычные движения","1 — защитные движения, вздрагивание","2 — беспокойство, попытки сесть, необоснованные движения"],"optionPoints":[0,1,2],"units":null},
+        {"id":"tension","label":"Напряжение мышц","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — мышцы расслаблены","1 — напряжение мышц, ригидность","2 — выраженное напряжение, сжатие пальцев"],"optionPoints":[0,1,2],"units":null},
+        {"id":"vent","label":"Синхронность с аппаратом ИВЛ или вокализация","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — терпит аппарат / спокоен, беззвучно","1 — покашливание, вздохи, стоны","2 — борется с аппаратом, крик, плач"],"optionPoints":[0,1,2],"units":null}
       ]
     },
     {
@@ -73,9 +73,9 @@
       "category":"NEURO",
       "icon":"ic_scale_rass",
       "fields": [
-        {"id":"face","label":"Выражение лица","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["1 — мышцы лица расслаблены","2 — частично напряжены (брови опущены)","3 — полностью напряжены, веки закрыты","4 — гримаса страдания"],"optionPoints":[1,2,3,4],"units":null},
-        {"id":"arms","label":"Движения верхних конечностей","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["1 — движений нет","2 — частично согнуты","3 — согнуты, пальцы сжаты","4 — постоянно прижаты к телу"],"optionPoints":[1,2,3,4],"units":null},
-        {"id":"vent","label":"Синхронность с аппаратом ИВЛ","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["1 — аппарат переносит без усилий","2 — покашливание, но терпит","3 — борется с аппаратом","4 — не может контролировать вентиляцию"],"optionPoints":[1,2,3,4],"units":null}
+        {"id":"face","label":"Выражение лица","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["1 — мышцы лица расслаблены","2 — частично напряжены (брови опущены)","3 — полностью напряжены, веки закрыты","4 — гримаса страдания"],"optionPoints":[1,2,3,4],"units":null},
+        {"id":"arms","label":"Движения верхних конечностей","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["1 — движений нет","2 — частично согнуты","3 — согнуты, пальцы сжаты","4 — постоянно прижаты к телу"],"optionPoints":[1,2,3,4],"units":null},
+        {"id":"vent","label":"Синхронность с аппаратом ИВЛ","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["1 — аппарат переносит без усилий","2 — покашливание, но терпит","3 — борется с аппаратом","4 — не может контролировать вентиляцию"],"optionPoints":[1,2,3,4],"units":null}
       ]
     },
     {
@@ -86,10 +86,10 @@
       "category":"NEURO",
       "icon":"ic_scale_gcs",
       "fields": [
-        {"id":"eye","label":"Открывание глаз и слежение","type":"CHOICE","unit":"","defaultChecked":false,"points":4,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["4 — открыты, следит за предметами","3 — открыты, но не следит","2 — закрыты, открываются на громкий голос","1 — закрыты, открываются на боль","0 — не открываются"],"optionPoints":[4,3,2,1,0],"units":null},
-        {"id":"motor","label":"Двигательный ответ","type":"CHOICE","unit":"","defaultChecked":false,"points":4,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["4 — выполняет команды (кулак, большой палец)","3 — локализует боль","2 — сгибание на боль","1 — разгибание на боль","0 — движений нет"],"optionPoints":[4,3,2,1,0],"units":null},
-        {"id":"brainstem","label":"Стволовые рефлексы","type":"CHOICE","unit":"","defaultChecked":false,"points":4,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["4 — зрачковые и роговичные сохранены","3 — один зрачок расширен и фиксирован","2 — зрачковый или роговичный отсутствует","1 — зрачковый и роговичный отсутствуют","0 — дополнительно отсутствует кашлевой рефлекс"],"optionPoints":[4,3,2,1,0],"units":null},
-        {"id":"respiration","label":"Дыхание","type":"CHOICE","unit":"","defaultChecked":false,"points":4,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["4 — не интубирован, ритм регулярный","3 — не интубирован, дыхание Чейна–Стокса","2 — не интубирован, дыхание нерегулярное","1 — интубирован, дыхание чаще аппаратного","0 — дыхание на аппаратном ритме или апноэ"],"optionPoints":[4,3,2,1,0],"units":null}
+        {"id":"eye","label":"Открывание глаз и слежение","type":"CHOICE","unit":"","defaultChecked":false,"points":4,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["4 — открыты, следит за предметами","3 — открыты, но не следит","2 — закрыты, открываются на громкий голос","1 — закрыты, открываются на боль","0 — не открываются"],"optionPoints":[4,3,2,1,0],"units":null},
+        {"id":"motor","label":"Двигательный ответ","type":"CHOICE","unit":"","defaultChecked":false,"points":4,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["4 — выполняет команды (кулак, большой палец)","3 — локализует боль","2 — сгибание на боль","1 — разгибание на боль","0 — движений нет"],"optionPoints":[4,3,2,1,0],"units":null},
+        {"id":"brainstem","label":"Стволовые рефлексы","type":"CHOICE","unit":"","defaultChecked":false,"points":4,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["4 — зрачковые и роговичные сохранены","3 — один зрачок расширен и фиксирован","2 — зрачковый или роговичный отсутствует","1 — зрачковый и роговичный отсутствуют","0 — дополнительно отсутствует кашлевой рефлекс"],"optionPoints":[4,3,2,1,0],"units":null},
+        {"id":"respiration","label":"Дыхание","type":"CHOICE","unit":"","defaultChecked":false,"points":4,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["4 — не интубирован, ритм регулярный","3 — не интубирован, дыхание Чейна–Стокса","2 — не интубирован, дыхание нерегулярное","1 — интубирован, дыхание чаще аппаратного","0 — дыхание на аппаратном ритме или апноэ"],"optionPoints":[4,3,2,1,0],"units":null}
       ]
     },
     {
@@ -100,21 +100,21 @@
       "category":"NEURO",
       "icon":"ic_scale_gcs",
       "fields": [
-        {"id":"loc","label":"1a. Уровень сознания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — в сознании, активно реагирует","1 — сонлив, но реагирует на минимальную стимуляцию","2 — требуется повторная стимуляция","3 — без сознания, реагирует только рефлексами"],"optionPoints":[0,1,2,3],"units":null},
-        {"id":"questions","label":"1b. Вопросы (месяц, возраст)","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — оба ответа верны","1 — верен один","2 — оба неверны"],"optionPoints":[0,1,2],"units":null},
-        {"id":"commands","label":"1c. Команды (закрыть глаза, сжать кулак)","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — обе выполнены","1 — одна выполнена","2 — ни одна"],"optionPoints":[0,1,2],"units":null},
-        {"id":"gaze","label":"2. Движения глаз","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — частичный парез взора","2 — фиксированная девиация"],"optionPoints":[0,1,2],"units":null},
-        {"id":"visual","label":"3. Поля зрения","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — частичная гемианопсия","2 — полная гемианопсия","3 — двусторонняя гемианопсия"],"optionPoints":[0,1,2,3],"units":null},
-        {"id":"face","label":"4. Парез лицевого нерва","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — лёгкий","2 — частичный","3 — полный"],"optionPoints":[0,1,2,3],"units":null},
-        {"id":"arm_left","label":"5a. Левая рука","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — дрейф отсутствует","1 — дрейф до 10 секунд","2 — есть усилие против силы тяжести","3 — движений против силы тяжести нет, но есть движение","4 — движений нет"],"optionPoints":[0,1,2,3,4],"units":null},
-        {"id":"arm_right","label":"5b. Правая рука","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — дрейф отсутствует","1 — дрейф до 10 секунд","2 — есть усилие против силы тяжести","3 — движений против силы тяжести нет, но есть движение","4 — движений нет"],"optionPoints":[0,1,2,3,4],"units":null},
-        {"id":"leg_left","label":"6a. Левая нога","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — дрейф отсутствует","1 — дрейф до 10 секунд","2 — есть усилие против силы тяжести","3 — движений против силы тяжести нет, но есть движение","4 — движений нет"],"optionPoints":[0,1,2,3,4],"units":null},
-        {"id":"leg_right","label":"6b. Правая нога","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — дрейф отсутствует","1 — дрейф до 10 секунд","2 — есть усилие против силы тяжести","3 — движений против силы тяжести нет, но есть движение","4 — движений нет"],"optionPoints":[0,1,2,3,4],"units":null},
-        {"id":"ataxia","label":"7. Атаксия в конечностях","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — в одной конечности","2 — в двух конечностях"],"optionPoints":[0,1,2],"units":null},
-        {"id":"sensory","label":"8. Чувствительность","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — лёгкое или умеренное снижение","2 — тяжёлое нарушение"],"optionPoints":[0,1,2],"units":null},
-        {"id":"language","label":"9. Речь","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — частичное нарушение","2 — выраженное нарушение","3 — полное нарушение"],"optionPoints":[0,1,2,3],"units":null},
-        {"id":"dysarthria","label":"10. Дизартрия","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — лёгкая или умеренная","2 — тяжёлая"],"optionPoints":[0,1,2],"units":null},
-        {"id":"extinction","label":"11. Выпадение / игнорирование","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — одна модальность","2 — более одной модальности"],"optionPoints":[0,1,2],"units":null}
+        {"id":"loc","label":"1a. Уровень сознания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — в сознании, активно реагирует","1 — сонлив, но реагирует на минимальную стимуляцию","2 — требуется повторная стимуляция","3 — без сознания, реагирует только рефлексами"],"optionPoints":[0,1,2,3],"units":null},
+        {"id":"questions","label":"1b. Вопросы (месяц, возраст)","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — оба ответа верны","1 — верен один","2 — оба неверны"],"optionPoints":[0,1,2],"units":null},
+        {"id":"commands","label":"1c. Команды (закрыть глаза, сжать кулак)","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — обе выполнены","1 — одна выполнена","2 — ни одна"],"optionPoints":[0,1,2],"units":null},
+        {"id":"gaze","label":"2. Движения глаз","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — частичный парез взора","2 — фиксированная девиация"],"optionPoints":[0,1,2],"units":null},
+        {"id":"visual","label":"3. Поля зрения","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — частичная гемианопсия","2 — полная гемианопсия","3 — двусторонняя гемианопсия"],"optionPoints":[0,1,2,3],"units":null},
+        {"id":"face","label":"4. Парез лицевого нерва","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — лёгкий","2 — частичный","3 — полный"],"optionPoints":[0,1,2,3],"units":null},
+        {"id":"arm_left","label":"5a. Левая рука","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — дрейф отсутствует","1 — дрейф в течение 10 секунд, но не до опоры","2 — есть усилие против силы тяжести","3 — движений против силы тяжести нет, но есть движение","4 — движений нет","UN — ампутация или анкилоз сустава"],"optionPoints":[0,1,2,3,4,0],"units":null},
+        {"id":"arm_right","label":"5b. Правая рука","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — дрейф отсутствует","1 — дрейф в течение 10 секунд, но не до опоры","2 — есть усилие против силы тяжести","3 — движений против силы тяжести нет, но есть движение","4 — движений нет","UN — ампутация или анкилоз сустава"],"optionPoints":[0,1,2,3,4,0],"units":null},
+        {"id":"leg_left","label":"6a. Левая нога","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — дрейф отсутствует в течение 5 секунд","1 — дрейф до 5 секунд, но не достигает постели","2 — есть усилие против силы тяжести","3 — движений против силы тяжести нет, конечность падает","4 — движений нет","UN — ампутация или анкилоз сустава"],"optionPoints":[0,1,2,3,4,0],"units":null},
+        {"id":"leg_right","label":"6b. Правая нога","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — дрейф отсутствует в течение 5 секунд","1 — дрейф до 5 секунд, но не достигает постели","2 — есть усилие против силы тяжести","3 — движений против силы тяжести нет, конечность падает","4 — движений нет","UN — ампутация или анкилоз сустава"],"optionPoints":[0,1,2,3,4,0],"units":null},
+        {"id":"ataxia","label":"7. Атаксия в конечностях","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — в одной конечности","2 — в двух конечностях","UN — ампутация или анкилоз сустава"],"optionPoints":[0,1,2,0],"units":null},
+        {"id":"sensory","label":"8. Чувствительность","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — лёгкое или умеренное снижение","2 — тяжёлое нарушение"],"optionPoints":[0,1,2],"units":null},
+        {"id":"language","label":"9. Речь","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — частичное нарушение","2 — выраженное нарушение","3 — полное нарушение"],"optionPoints":[0,1,2,3],"units":null},
+        {"id":"dysarthria","label":"10. Дизартрия","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — лёгкая или умеренная","2 — тяжёлая","UN — интубация или другое физическое препятствие для речи"],"optionPoints":[0,1,2,0],"units":null},
+        {"id":"extinction","label":"11. Выпадение / игнорирование","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — одна модальность","2 — более одной модальности"],"optionPoints":[0,1,2],"units":null}
       ]
     },
     {
@@ -125,7 +125,7 @@
       "category":"NEURO",
       "icon":"ic_scale_gcs",
       "fields": [
-        {"id":"grade","label":"Степень","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["1 — асимптомное течение или лёгкая головная боль","2 — умеренная/сильная головная боль, ригидность мышц затылка, без очагового дефицита","3 — сонливость, спутанность, лёгкий очаговый дефицит","4 — сопор, умеренный или выраженный гемипарез","5 — кома, децеребрационная ригидность"],"optionPoints":[1,2,3,4,5],"units":null}
+        {"id":"grade","label":"Степень","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["1 — асимптомное течение или лёгкая головная боль","2 — умеренная/сильная головная боль, ригидность мышц затылка, без очагового дефицита","3 — сонливость, спутанность, лёгкий очаговый дефицит","4 — сопор, умеренный или выраженный гемипарез","5 — кома, децеребрационная ригидность"],"optionPoints":[1,2,3,4,5],"units":null}
       ]
     },
     {
@@ -137,7 +137,7 @@
       "icon":"ic_scale_gcs",
       "fields": [
         {"id":"gcs","label":"ШКГ","type":"NUMBER","unit":"баллов","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":3,"max":15,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
-        {"id":"deficit","label":"Очаговый неврологический дефицит","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет","есть (гемипарез, афазия)"],"optionPoints":[0,1],"units":null}
+        {"id":"deficit","label":"Очаговый неврологический дефицит","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет","есть (гемипарез, афазия)"],"optionPoints":[0,1],"units":null}
       ]
     },
     {
@@ -148,10 +148,10 @@
       "category":"NEURO",
       "icon":"ic_scale_gcs",
       "fields": [
-        {"id":"cisterns","label":"Базальные цистерны","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — сдавлены","2 — не визуализируются"],"optionPoints":[0,1,2],"units":null},
-        {"id":"shift","label":"Смещение срединных структур","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет или ≤ 5 мм","1 — более 5 мм"],"optionPoints":[0,1],"units":null},
-        {"id":"epidural","label":"Эпидуральная гематома","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["1 — нет","0 — есть"],"optionPoints":[1,0],"units":null},
-        {"id":"sah","label":"Внутрижелудочковое кровоизлияние или травматическое САК","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — есть"],"optionPoints":[0,1],"units":null}
+        {"id":"cisterns","label":"Базальные цистерны","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — норма","1 — сдавлены","2 — не визуализируются"],"optionPoints":[0,1,2],"units":null},
+        {"id":"shift","label":"Смещение срединных структур","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет или ≤ 5 мм","1 — более 5 мм"],"optionPoints":[0,1],"units":null},
+        {"id":"epidural","label":"Эпидуральная гематома","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["1 — нет","0 — есть"],"optionPoints":[1,0],"units":null},
+        {"id":"sah","label":"Внутрижелудочковое кровоизлияние или травматическое САК","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — есть"],"optionPoints":[0,1],"units":null}
       ]
     },
     {
@@ -176,22 +176,23 @@
       "fields": [
         {"id":"spo2","label":"SpO₂","type":"NUMBER","unit":"%","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":30,"max":100,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
         {"id":"fio2","label":"FiO₂","type":"NUMBER","unit":"%","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":21,"max":100,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
-        {"id":"rr","label":"Частота дыхания","type":"NUMBER","unit":"/мин","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":1,"max":80,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null}
+        {"id":"rr","label":"Частота дыхания","type":"NUMBER","unit":"/мин","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":1,"max":80,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
+        {"id":"time","label":"Время от начала HFNC","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["2 ч","6 ч","12 ч"],"optionPoints":[0,0,0],"units":null}
       ]
     },
     {
       "tag":"hacor",
       "title":"HACOR",
-      "subtitle":"Прогноз неудачи неинвазивной вентиляции",
-      "source":"Duan J. et al. A new index for predicting failure of noninvasive ventilation: the HACOR score. Chest. 2017;152(3):587–597.",
+      "subtitle":"Риск неудачи НИВЛ при гипоксемии, оценка через 1 час",
+      "source":"Duan J. et al. Assessment of heart rate, acidosis, consciousness, oxygenation, and respiratory rate to predict noninvasive ventilation failure in hypoxemic patients. Intensive Care Med. 2017;43:192–199. doi:10.1007/s00134-016-4601-3.",
       "category":"RESP",
       "icon":"ic_scale_smartcop",
       "fields": [
-        {"id":"hr","label":"Частота сердечных сокращений","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≤ 120 в минуту","≥ 121 в минуту"],"optionPoints":[0,1],"units":null},
-        {"id":"ph","label":"pH","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≥ 7,35","7,30–7,34","7,25–7,29","< 7,25"],"optionPoints":[0,2,3,4],"units":null},
-        {"id":"gcs","label":"ШКГ","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["15","13–14","11–12","≤ 10"],"optionPoints":[0,2,5,10],"units":null},
-        {"id":"pf","label":"PaO₂ / FiO₂","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≥ 201","176–200","151–175","≤ 150"],"optionPoints":[0,2,3,4],"units":null},
-        {"id":"rr","label":"Частота дыхания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≤ 30 в минуту","31–35","36–40","≥ 41"],"optionPoints":[0,1,2,3],"units":null}
+        {"id":"hr","label":"Частота сердечных сокращений","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≤ 120 в минуту","≥ 121 в минуту"],"optionPoints":[0,1],"units":null},
+        {"id":"ph","label":"pH","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≥ 7,35","7,30–7,34","7,25–7,29","< 7,25"],"optionPoints":[0,2,3,4],"units":null},
+        {"id":"gcs","label":"ШКГ","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["15","13–14","11–12","≤ 10"],"optionPoints":[0,2,5,10],"units":null},
+        {"id":"pf","label":"PaO₂ / FiO₂","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≥ 201","176–200","151–175","≤ 150 — старый диапазон, уточните значение","126–150","101–125","≤ 100"],"optionPoints":[0,2,3,0,4,5,6],"units":null},
+        {"id":"rr","label":"Частота дыхания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≤ 30 в минуту","31–35","36–40","≥ 41 — старый диапазон, уточните значение","41–45","≥ 46"],"optionPoints":[0,1,2,0,3,4],"units":null}
       ]
     },
     {
@@ -204,9 +205,12 @@
       "fields": [
         {"id":"base","label":"Исходный креатинин","type":"NUMBER","unit":"мкмоль/л","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":20,"max":1500,"decimals":1,"unitPrefKey":"UNIT_CREATININE_BASE","options":null,"optionPoints":[0],"units":[{"label":"мкмоль/л","hint":"88","key":"мкмоль/л","factor":1,"offset":0,"decimals":2},{"label":"мг/дл","hint":"1.0","key":"мг/дл","factor":88.4,"offset":0,"decimals":2}]},
         {"id":"cr","label":"Текущий креатинин","type":"NUMBER","unit":"мкмоль/л","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":20,"max":2000,"decimals":1,"unitPrefKey":"UNIT_CREATININE_CURRENT","options":null,"optionPoints":[0],"units":[{"label":"мкмоль/л","hint":"88","key":"мкмоль/л","factor":1,"offset":0,"decimals":2},{"label":"мг/дл","hint":"1.0","key":"мг/дл","factor":88.4,"offset":0,"decimals":2}]},
-        {"id":"uo","label":"Диурез","type":"NUMBER","unit":"мл/кг/ч","defaultChecked":false,"points":0,"optional":true,"requiredChoice":false,"min":0,"max":10,"decimals":1,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
+        {"id":"age","label":"Возраст","type":"NUMBER","unit":"лет","defaultChecked":false,"points":0,"optional":true,"requiredChoice":false,"min":0,"max":120,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
+        {"id":"egfr","label":"eGFR","type":"NUMBER","unit":"мл/мин/1,73 м²","defaultChecked":false,"points":0,"optional":true,"requiredChoice":false,"min":0,"max":250,"decimals":1,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
+        {"id":"acuteEgfrDrop","label":"Подтверждено острое снижение eGFR у ребёнка","type":"CHECK","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
+        {"id":"window","label":"Период повышения креатинина","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≤ 48 ч","> 48 ч – 7 сут","> 7 сут (или хроническое повышение)"],"optionPoints":[0,0,0],"units":null},{"id":"uo","label":"Диурез","type":"NUMBER","unit":"мл/кг/ч","defaultChecked":false,"points":0,"optional":true,"requiredChoice":false,"min":0,"max":10,"decimals":1,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
         {"id":"hours","label":"Длительность олигурии","type":"NUMBER","unit":"ч","defaultChecked":false,"points":0,"optional":true,"requiredChoice":false,"min":1,"max":72,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
-        {"id":"rrt","label":"Заместительная почечная терапия","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет","да (в настоящее время)"],"optionPoints":[0,0],"units":null}
+        {"id":"rrt","label":"Заместительная почечная терапия","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет","Проводится, начало в текущем эпизоде не подтверждено","Начата в связи с текущим эпизодом ОПП"],"optionPoints":[0,0,0],"units":null}
       ]
     },
     {
@@ -231,17 +235,17 @@
       "category":"HEPATO",
       "icon":"ic_scale_apache",
       "fields": [
-        {"id":"bilirubin","label":"Билирубин","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 34,2 мкмоль/л (2 мг/дл)","34,2–51,3 мкмоль/л (2–3 мг/дл)","> 51,3 мкмоль/л (3 мг/дл)"],"optionPoints":[1,2,3],"units":null},
-        {"id":"albumin","label":"Альбумин","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["> 35 г/л","28–35 г/л","< 28 г/л"],"optionPoints":[1,2,3],"units":null},
-        {"id":"inr","label":"МНО (INR)","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 1,7","1,7–2,3","> 2,3"],"optionPoints":[1,2,3],"units":null},
-        {"id":"ascites","label":"Асцит","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет","лёгкий, контролируется","умеренный, рефрактерный"],"optionPoints":[1,2,3],"units":null},
-        {"id":"encephalopathy","label":"Печёночная энцефалопатия","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет","1–2 степень","3–4 степень"],"optionPoints":[1,2,3],"units":null}
+        {"id":"bilirubin","label":"Билирубин","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 34,2 мкмоль/л (2 мг/дл)","34,2–51,3 мкмоль/л (2–3 мг/дл)","> 51,3 мкмоль/л (3 мг/дл)"],"optionPoints":[1,2,3],"units":null},
+        {"id":"albumin","label":"Альбумин","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["> 35 г/л","28–35 г/л","< 28 г/л"],"optionPoints":[1,2,3],"units":null},
+        {"id":"inr","label":"МНО (INR)","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 1,7","1,7–2,3","> 2,3"],"optionPoints":[1,2,3],"units":null},
+        {"id":"ascites","label":"Асцит","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет","лёгкий, контролируется","умеренный, рефрактерный"],"optionPoints":[1,2,3],"units":null},
+        {"id":"encephalopathy","label":"Печёночная энцефалопатия","type":"CHOICE","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет","1–2 степень","3–4 степень"],"optionPoints":[1,2,3],"units":null}
       ]
     },
     {
       "tag":"meld",
       "title":"MELD 3.0",
-      "subtitle":"Прогноз при циррозе с учётом пола и альбумина",
+      "subtitle":"Формула для кандидатов от 18 лет на момент включения в лист ожидания",
       "source":"Kim W.R. et al. MELD 3.0: the Model for End-Stage Liver Disease updated for the modern era. Gastroenterology. 2021;161(6):1887–1895.",
       "category":"HEPATO",
       "icon":"ic_scale_apache",
@@ -252,7 +256,8 @@
         {"id":"creatinine","label":"Креатинин","type":"NUMBER","unit":"мкмоль/л","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":20,"max":2000,"decimals":1,"unitPrefKey":"UNIT_CREATININE","options":null,"optionPoints":[0],"units":[{"label":"мкмоль/л","hint":"88","key":"мкмоль/л","factor":1,"offset":0,"decimals":2},{"label":"мг/дл","hint":"1.0","key":"мг/дл","factor":88.4,"offset":0,"decimals":2}]},
         {"id":"sodium","label":"Натрий","type":"NUMBER","unit":"ммоль/л","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":100,"max":160,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
         {"id":"albumin","label":"Альбумин","type":"NUMBER","unit":"г/л","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":10,"max":60,"decimals":0,"unitPrefKey":"UNIT_ALBUMIN","options":null,"optionPoints":[0],"units":[{"label":"г/л","hint":"40","key":"г/л","factor":1,"offset":0,"decimals":0},{"label":"г/дл","hint":"4.0","key":"г/дл","factor":10,"offset":0,"decimals":1}]},
-        {"id":"dialysis","label":"Диализ ≥ 2 раз за последнюю неделю","type":"CHECK","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null}
+        {"id":"dialysis","label":"Диализ ≥ 2 раз за последнюю неделю","type":"CHECK","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
+        {"id":"dialysis24h","label":"Непрерывный веновенозный гемодиализ (CVVHD) ≥ 24 часов за последние 7 дней","type":"CHECK","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null}
       ]
     },
     {
@@ -263,24 +268,24 @@
       "category":"HEMO",
       "icon":"ic_scale_caprini",
       "fields": [
-        {"id":"platelets","label":"Тромбоциты","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["> 100 × 10⁹/л","50–100 × 10⁹/л","< 50 × 10⁹/л"],"optionPoints":[0,1,2],"units":null},
-        {"id":"ddimer","label":"D-димер / продукты деградации фибрина","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["не повышены","умеренно повышены","резко повышены"],"optionPoints":[0,2,3],"units":null},
-        {"id":"pt","label":"Удлинение протромбинового времени","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 3 с","3–6 с","> 6 с"],"optionPoints":[0,1,2],"units":null},
-        {"id":"fibrinogen","label":"Фибриноген","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["> 1 г/л","< 1 г/л"],"optionPoints":[0,1],"units":null}
+        {"id":"platelets","label":"Тромбоциты","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["> 100 × 10⁹/л","50–100 × 10⁹/л","< 50 × 10⁹/л"],"optionPoints":[0,1,2],"units":null},
+        {"id":"ddimer","label":"D-димер / продукты деградации фибрина","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["не повышены","умеренно повышены","резко повышены"],"optionPoints":[0,2,3],"units":null},
+        {"id":"pt","label":"Удлинение протромбинового времени","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 3 с","3–6 с","> 6 с"],"optionPoints":[0,1,2],"units":null},
+        {"id":"fibrinogen","label":"Фибриноген","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["> 1 г/л","< 1 г/л"],"optionPoints":[0,1],"units":null}
       ]
     },
     {
       "tag":"hit4t",
       "title":"4T (ГИТ)",
       "subtitle":"Вероятность гепарин-индуцированной тромбоцитопении",
-      "source":"Lo G.K. et al. Evaluation of pretest clinical score (4 T's) for the diagnosis of heparin-induced thrombocytopenia. J Thromb Haemost. 2006;4(4):759–765.",
+      "source":"Lo G.K. et al. Evaluation of pretest clinical score (4 T's) for the diagnosis of heparin-induced thrombocytopenia. J Thromb Haemost. 2006;4(4):759–765; Cuker A. et al. American Society of Hematology 2018 guidelines for management of venous thromboembolism: heparin-induced thrombocytopenia. Blood Adv. 2018;2(22):3360–3392.",
       "category":"HEMO",
       "icon":"ic_scale_caprini",
       "fields": [
-        {"id":"thrombocytopenia","label":"Тромбоцитопения","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["падение < 30% или минимум < 10 × 10⁹/л (0)","падение 30–50% или минимум 10–19 × 10⁹/л (1)","падение > 50% и минимум ≥ 20 × 10⁹/л (2)"],"optionPoints":[0,1,2],"units":null},
-        {"id":"timing","label":"Сроки","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≤ 4 дней без недавнего гепарина (0)","> 10 дней или неясно (1)","5–10 дней или ≤ 1 дня при гепарине за последние 30 дней (2)"],"optionPoints":[0,1,2],"units":null},
-        {"id":"thrombosis","label":"Тромбозы","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет (0)","прогрессирующий или рецидивирующий тромбоз, бессимптомный (1)","подтверждённый новый тромбоз (2)"],"optionPoints":[0,1,2],"units":null},
-        {"id":"other","label":"Другие причины тромбоцитопении","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["есть другая причина (0)","возможна другая причина (1)","других причин нет (2)"],"optionPoints":[0,1,2],"units":null}
+        {"id":"thrombocytopenia","label":"Тромбоцитопения","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["падение < 30% или минимум < 10 × 10⁹/л (0)","падение 30–50% или минимум 10–19 × 10⁹/л (1)","падение > 50% и минимум ≥ 20 × 10⁹/л (2)"],"optionPoints":[0,1,2],"units":null},
+        {"id":"timing","label":"Сроки","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["≤ 4 дней без недавнего гепарина (0)","> 14 дней (1)","чёткое начало на 5–14-й день или ≤ 1 дня при гепарине за последние 30 дней (2)","≤ 1 дня при гепарине 30–100 дней назад (1)","5–14 дней, но сроки неясны (например, нет данных анализа тромбоцитов) (1)"],"optionPoints":[0,1,2,1,1],"units":null},
+        {"id":"thrombosis","label":"Тромбозы","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет (0)","прогрессирующий или рецидивирующий тромбоз; эритематозные кожные поражения без некроза; подозреваемый, но не подтверждённый тромбоз (1)","подтверждённый новый тромбоз; некроз кожи в местах инъекций гепарина; острая системная реакция после в/в болюса нефракционированного гепарина (2)"],"optionPoints":[0,1,2],"units":null},
+        {"id":"other","label":"Другие причины тромбоцитопении","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["есть другая причина (0)","возможна другая причина (1)","других причин нет (2)"],"optionPoints":[0,1,2],"units":null}
       ]
     },
     {
@@ -310,11 +315,11 @@
       "category":"GI",
       "icon":"ic_scale_curb",
       "fields": [
-        {"id":"age","label":"Возраст","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 60 лет","60–79 лет","≥ 80 лет"],"optionPoints":[0,1,2],"units":null},
-        {"id":"shock","label":"Шок","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет (САД ≥ 100, ЧСС < 100)","тахикардия (САД ≥ 100, ЧСС ≥ 100)","гипотония (САД < 100)"],"optionPoints":[0,1,2],"units":null},
-        {"id":"comorbidity","label":"Сопутствующие заболевания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет","ХСН, ИБС, другое","ХПН, печёночная недостаточность, метастазы"],"optionPoints":[0,1,2],"units":null},
-        {"id":"diagnosis","label":"Диагноз по ЭГДС","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["синдром Маллори–Вейса","другой диагноз","злокачественная опухоль"],"optionPoints":[0,1,2],"units":null},
-        {"id":"stigmata","label":"Признаки кровотечения по ЭГДС","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет или тёмное пятно","кровь в ЖКТ, фиксированный тромб, видимый сосуд"],"optionPoints":[0,2],"units":null}
+        {"id":"age","label":"Возраст","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 60 лет","60–79 лет","≥ 80 лет"],"optionPoints":[0,1,2],"units":null},
+        {"id":"shock","label":"Шок","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет (САД ≥ 100, ЧСС < 100)","тахикардия (САД ≥ 100, ЧСС ≥ 100)","гипотония (САД < 100)"],"optionPoints":[0,1,2],"units":null},
+        {"id":"comorbidity","label":"Сопутствующие заболевания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет","ХСН, ИБС или другое значимое заболевание","почечная или печёночная недостаточность, диссеминированные метастазы"],"optionPoints":[0,2,3],"units":null},
+        {"id":"diagnosis","label":"Диагноз по ЭГДС","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["синдром Маллори–Вейса","другой диагноз","злокачественная опухоль"],"optionPoints":[0,1,2],"units":null},
+        {"id":"stigmata","label":"Признаки кровотечения по ЭГДС","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет или тёмное пятно","кровь в ЖКТ, фиксированный тромб, видимый сосуд"],"optionPoints":[0,2],"units":null}
       ]
     },
     {
@@ -357,18 +362,18 @@
       "tag":"wellsdvt",
       "title":"Wells (ТГВ)",
       "subtitle":"Вероятность тромбоза глубоких вен",
-      "source":"Wells P.S. et al. Evaluation of D-dimer in the diagnosis of suspected deep-vein thrombosis. N Engl J Med. 2003;349(13):1227–1235.",
+      "source":"Wells P.S. et al. Evaluation of D-dimer in the diagnosis of suspected deep-vein thrombosis. N Engl J Med. 2003;349(13):1227–1235; NICE NG158, table 1 (2023).",
       "category":"VTE",
       "icon":"ic_scale_caprini",
       "fields": [
-        {"id":"cancer","label":"Активное злокачественное новообразование","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
+        {"id":"cancer","label":"Злокачественное новообразование (лечение продолжается, проводилось за последние 6 месяцев или паллиативное)","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
         {"id":"paralysis","label":"Парез, паралич или иммобилизация конечности","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
-        {"id":"bedridden","label":"Постельный режим > 3 дней или крупная операция < 12 недель","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
+        {"id":"bedridden","label":"Постельный режим ≥ 3 дней или крупная операция за последние 12 недель под общей или регионарной анестезией","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
         {"id":"tenderness","label":"Локальная болезненность по ходу глубоких вен","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
         {"id":"swelling","label":"Отёк всей нижней конечности","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
-        {"id":"calf","label":"Увеличение голени > 3 см по сравнению с другой ногой","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
+        {"id":"calf","label":"Увеличение окружности голени ≥ 3 см по сравнению с бессимптомной ногой (на 10 см ниже бугристости большеберцовой кости)","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
         {"id":"edema","label":"Отёк с ямкой на симптомной конечности","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
-        {"id":"collateral","label":"Коллатеральные поверхностные вены","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
+        {"id":"collateral","label":"Коллатеральные поверхностные вены без варикоза","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
         {"id":"previous","label":"Тромбоз глубоких вен в анамнезе","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
         {"id":"alternative","label":"Альтернативный диагноз не менее вероятен","type":"CHECK","unit":"","defaultChecked":false,"points":-2,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[-2],"units":null}
       ]
@@ -377,32 +382,32 @@
       "tag":"wellspe",
       "title":"Wells (ТЭЛА)",
       "subtitle":"Вероятность тромбоэмболии лёгочной артерии",
-      "source":"Wells P.S. et al. Derivation of a simple clinical model to categorize patients probability of pulmonary embolism. Thromb Haemost. 2000;83(3):416–420.",
+      "source":"Wells P.S. et al. Derivation of a simple clinical model to categorize patients probability of pulmonary embolism. Thromb Haemost. 2000;83(3):416–420; NICE NG158, table 2 (2023).",
       "category":"VTE",
       "icon":"ic_scale_caprini",
       "fields": [
         {"id":"dvtSigns","label":"Клинические признаки тромбоза глубоких вен","type":"CHECK","unit":"","defaultChecked":false,"points":6,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[6],"units":null},
         {"id":"alternative","label":"ТЭЛА — наиболее вероятный диагноз","type":"CHECK","unit":"","defaultChecked":false,"points":6,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[6],"units":null},
         {"id":"tachycardia","label":"ЧСС > 100 в минуту","type":"CHECK","unit":"","defaultChecked":false,"points":3,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[3],"units":null},
-        {"id":"immobilization","label":"Иммобилизация или операция за последние 4 недели","type":"CHECK","unit":"","defaultChecked":false,"points":3,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[3],"units":null},
+        {"id":"immobilization","label":"Иммобилизация > 3 дней или операция за последние 4 недели","type":"CHECK","unit":"","defaultChecked":false,"points":3,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[3],"units":null},
         {"id":"previous","label":"ТГВ или ТЭЛА в анамнезе","type":"CHECK","unit":"","defaultChecked":false,"points":3,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[3],"units":null},
         {"id":"hemoptysis","label":"Кровохарканье","type":"CHECK","unit":"","defaultChecked":false,"points":2,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[2],"units":null},
-        {"id":"malignancy","label":"Злокачественное новообразование","type":"CHECK","unit":"","defaultChecked":false,"points":2,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[2],"units":null}
+        {"id":"malignancy","label":"Злокачественное новообразование (лечение продолжается, проводилось за последние 6 месяцев или паллиативное)","type":"CHECK","unit":"","defaultChecked":false,"points":2,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[2],"units":null}
       ]
     },
     {
       "tag":"nutric",
-      "title":"NUTRIC",
+      "title":"mNUTRIC",
       "subtitle":"Нутритивный риск в ОРИТ (без ИЛ-6)",
-      "source":"Heyland D.K. et al. Identifying critically ill patients who benefit the most from nutrition therapy: the development of a novel risk assessment tool. Crit Care. 2011;15(6):R268.",
+      "source":"Heyland D.K. et al. Identifying critically ill patients who benefit the most from nutrition therapy: the development of a novel risk assessment tool. Crit Care. 2011;15(6):R268; de Vries M.C. et al. Nutritional assessment of critically ill patients: validation of the modified NUTRIC score. Eur J Clin Nutr. 2018;72(3):428–435.",
       "category":"NUTR",
       "icon":"ic_scale_bmi",
       "fields": [
-        {"id":"age","label":"Возраст","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 50 лет","50–74 года","≥ 75 лет"],"optionPoints":[0,1,2],"units":null},
-        {"id":"apache","label":"APACHE II","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 15","15–19","20–27","≥ 28"],"optionPoints":[0,1,2,3],"units":null},
-        {"id":"sofa","label":"SOFA","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 6","6–9","≥ 10"],"optionPoints":[0,1,2],"units":null},
-        {"id":"comorbidity","label":"Сопутствующие заболевания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет или одно","два и более"],"optionPoints":[0,1],"units":null},
-        {"id":"days","label":"Дней в стационаре до ОРИТ","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 1 дня","≥ 1 дня"],"optionPoints":[0,1],"units":null}
+        {"id":"age","label":"Возраст","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 50 лет","50–74 года","≥ 75 лет"],"optionPoints":[0,1,2],"units":null},
+        {"id":"apache","label":"APACHE II","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 15","15–19","20–27","≥ 28"],"optionPoints":[0,1,2,3],"units":null},
+        {"id":"sofa","label":"SOFA","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 6","6–9","≥ 10"],"optionPoints":[0,1,2],"units":null},
+        {"id":"comorbidity","label":"Сопутствующие заболевания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет или одно","два и более"],"optionPoints":[0,1],"units":null},
+        {"id":"days","label":"Дней в стационаре до ОРИТ","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 1 дня","≥ 1 дня"],"optionPoints":[0,1],"units":null}
       ]
     },
     {
@@ -413,8 +418,8 @@
       "category":"NUTR",
       "icon":"ic_scale_bmi",
       "fields": [
-        {"id":"nutrition","label":"Нарушение питания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет (0)","потеря массы > 5% за 3 месяца (1)","ИМТ 18,5–20,5 или потеря > 5% за 2 месяца (2)","ИМТ < 18,5 или потеря > 5% за 1 месяц (3)"],"optionPoints":[0,1,2,3],"units":null},
-        {"id":"severity","label":"Тяжесть заболевания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет (0)","перелом бедра, хроническое заболевание, цирроз, ХОБЛ (1)","крупная операция, инсульт, тяжёлая пневмония, гемобластоз (2)","ЧМТ, трансплантация костного мозга, ОРИТ с APACHE > 10 (3)"],"optionPoints":[0,1,2,3],"units":null},
+        {"id":"nutrition","label":"Нарушение питания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет (0)","потеря массы > 5% за 3 месяца или потребление пищи < 50–75% от обычной потребности за последнюю неделю (1)","ИМТ 18,5–20,5 с нарушением общего состояния, или потеря массы > 5% за 2 месяца, или потребление пищи 25–50% от обычной потребности за последнюю неделю (2)","ИМТ < 18,5 с нарушением общего состояния, или потеря массы > 5% за 1 месяц (> 15% за 3 месяца), или потребление пищи 0–25% от обычной потребности за последнюю неделю (3)"],"optionPoints":[0,1,2,3],"units":null},
+        {"id":"severity","label":"Тяжесть заболевания","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["нет (0)","перелом бедра, хроническое заболевание, цирроз, ХОБЛ (1)","крупная операция, инсульт, тяжёлая пневмония, гемобластоз (2)","ЧМТ, трансплантация костного мозга, ОРИТ с APACHE > 10 (3)"],"optionPoints":[0,1,2,3],"units":null},
         {"id":"age","label":"Возраст ≥ 70 лет","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null}
       ]
     },
@@ -426,12 +431,12 @@
       "category":"NUTR",
       "icon":"ic_scale_bmi",
       "fields": [
-        {"id":"formula","label":"Формула","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["Mifflin–St Jeor","Harris–Benedict"],"optionPoints":[0,0],"units":null},
+        {"id":"formula","label":"Формула","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["Mifflin–St Jeor","Harris–Benedict"],"optionPoints":[0,0],"units":null},
         {"id":"sex","label":"Пол","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["мужской","женский"],"optionPoints":[0,0],"units":null},
         {"id":"weight","label":"Масса тела","type":"NUMBER","unit":"кг","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":20,"max":300,"decimals":1,"unitPrefKey":"UNIT_WEIGHT","options":null,"optionPoints":[0],"units":[{"label":"кг","hint":"70","key":"кг","factor":1,"offset":0,"decimals":2},{"label":"lb","hint":"154","key":"lb","factor":0.45359237,"offset":0,"decimals":2}]},
         {"id":"height","label":"Рост","type":"NUMBER","unit":"см","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":100,"max":230,"decimals":0,"unitPrefKey":"UNIT_HEIGHT","options":null,"optionPoints":[0],"units":[{"label":"см","hint":"170","key":"см","factor":1,"offset":0,"decimals":2},{"label":"дюймы","hint":"67","key":"дюймы","factor":2.54,"offset":0,"decimals":2}]},
         {"id":"age","label":"Возраст","type":"NUMBER","unit":"лет","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":15,"max":110,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
-        {"id":"factor","label":"Коэффициент активности","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["постельный режим — 1,0","умеренная активность — 1,2","высокая активность — 1,3","гиперметаболизм — 1,5"],"optionPoints":[0,0,0,0],"units":null}
+        {"id":"factor","label":"Коэффициент активности","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["постельный режим — 1,0","умеренная активность — 1,2","высокая активность — 1,3","гиперметаболизм — 1,5"],"optionPoints":[0,0,0,0],"units":null}
       ]
     },
     {
@@ -442,7 +447,7 @@
       "category":"CARDIO",
       "icon":"ic_scale_heart",
       "fields": [
-        {"id":"age","label":"Возраст","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 65 лет","65–74 года","≥ 75 лет"],"optionPoints":[0,1,2],"units":null},
+        {"id":"age","label":"Возраст","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["< 65 лет","65–74 года","≥ 75 лет"],"optionPoints":[0,1,2],"units":null},
         {"id":"chf","label":"Хроническая сердечная недостаточность","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
         {"id":"hypertension","label":"Артериальная гипертензия","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
         {"id":"diabetes","label":"Сахарный диабет","type":"CHECK","unit":"","defaultChecked":false,"points":1,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":null,"optionPoints":[1],"units":null},
@@ -585,15 +590,14 @@
     },
     {
       "tag":"opioid",
-      "title":"Конверсия опиоидов",
-      "subtitle":"Ориентировочный пересчёт суточной дозы",
-      "source":"Ориентировочные эквианальгетические соотношения (WHO, 2018; BMJ 2016). Переносимость индивидуальна.",
+      "title":"Опиоидная нагрузка (MME)",
+      "subtitle":"Суточная доза в пересчёте на морфин внутрь для оценки нагрузки; не для перевода доз.",
+      "source":"Dowell D. et al. CDC Clinical Practice Guideline for Prescribing Opioids for Pain — United States, 2022. MMWR Recomm Rep. 2022;71(3):1–95.",
       "category":"DOSE",
       "icon":"ic_scale_infusion",
       "fields": [
-        {"id":"from","label":"Из препарата","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["морфин внутрь (мг)","морфин в/в (мг)","оксикодон внутрь (мг)","трамадол внутрь (мг)"],"optionPoints":[0,0,0,0],"units":null},
-        {"id":"dose","label":"Суточная доза","type":"NUMBER","unit":"мг","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0.1,"max":10000,"decimals":1,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null},
-        {"id":"to","label":"В препарат","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["морфин внутрь (мг)","морфин в/в (мг)","оксикодон внутрь (мг)","трамадол внутрь (мг)"],"optionPoints":[0,0,0,0],"units":null}
+        {"id":"from","label":"Препарат","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["морфин внутрь (мг)","оксикодон внутрь (мг)","трамадол внутрь (мг)"],"optionPoints":[0,0,0],"units":null},
+        {"id":"dose","label":"Суточная доза","type":"NUMBER","unit":"мг","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0.1,"max":10000,"decimals":1,"unitPrefKey":"","options":null,"optionPoints":[0],"units":null}
       ]
     },
     {
@@ -641,15 +645,15 @@
       "tag":"apgar",
       "title":"APGAR",
       "subtitle":"Оценка новорождённого: повторить на 1-й и 5-й минуте",
-      "source":"Apgar V. A proposal for a new method of evaluation of the newborn infant. Curr Res Anesth Analg. 1953;32(4):260–267.",
+      "source":"Apgar V. A proposal for a new method of evaluation of the newborn infant. Curr Res Anesth Analg. 1953;32(4):260–267; American Academy of Pediatrics, American College of Obstetricians and Gynecologists. The Apgar Score. Pediatrics. 2015;136(4):819–822.",
       "category":"PEDS",
       "icon":"ic_scale_pews",
       "fields": [
-        {"id":"appearance","label":"Окраска кожи","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — бледная или цианотичная","1 — розовая на туловище, цианоз конечностей","2 — розовая полностью"],"optionPoints":[0,1,2],"units":null},
-        {"id":"pulse","label":"Пульс","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — отсутствует","1 — < 100 в минуту","2 — ≥ 100 в минуту"],"optionPoints":[0,1,2],"units":null},
-        {"id":"grimace","label":"Рефлекторная возбудимость","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет реакции","1 — гримаса, слабый крик","2 — активные движения, громкий крик"],"optionPoints":[0,1,2],"units":null},
-        {"id":"activity","label":"Мышечный тонус","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — атония","1 — лёгкое сгибание конечностей","2 — активные движения"],"optionPoints":[0,1,2],"units":null},
-        {"id":"respiration","label":"Дыхание","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — отсутствует","1 — слабое, нерегулярное","2 — регулярное, громкий крик"],"optionPoints":[0,1,2],"units":null}
+        {"id":"appearance","label":"Окраска кожи","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — бледная или цианотичная","1 — розовая на туловище, цианоз конечностей","2 — розовая полностью"],"optionPoints":[0,1,2],"units":null},
+        {"id":"pulse","label":"Пульс","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — отсутствует","1 — < 100 в минуту","2 — ≥ 100 в минуту"],"optionPoints":[0,1,2],"units":null},
+        {"id":"grimace","label":"Рефлекторная возбудимость","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет реакции","1 — гримаса, слабый крик","2 — активные движения, громкий крик"],"optionPoints":[0,1,2],"units":null},
+        {"id":"activity","label":"Мышечный тонус","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — атония","1 — лёгкое сгибание конечностей","2 — активные движения"],"optionPoints":[0,1,2],"units":null},
+        {"id":"respiration","label":"Дыхание","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — отсутствует","1 — слабое, нерегулярное","2 — регулярное, громкий крик"],"optionPoints":[0,1,2],"units":null}
       ]
     },
     {
@@ -660,11 +664,11 @@
       "category":"PEDS",
       "icon":"ic_scale_pews",
       "fields": [
-        {"id":"chest","label":"Втяжение верхней части грудной клетки","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — лёгкое","2 — выраженное"],"optionPoints":[0,1,2],"units":null},
-        {"id":"intercostal","label":"Втяжение межреберий","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — лёгкое","2 — выраженное"],"optionPoints":[0,1,2],"units":null},
-        {"id":"xiphoid","label":"Втяжение мечевидного отростка","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — лёгкое","2 — выраженное"],"optionPoints":[0,1,2],"units":null},
-        {"id":"nares","label":"Раздувание крыльев носа","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — минимальное","2 — выраженное"],"optionPoints":[0,1,2],"units":null},
-        {"id":"grunting","label":"Экспираторный стон","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":false,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — слышен стетоскопом","2 — слышен на расстоянии"],"optionPoints":[0,1,2],"units":null}
+        {"id":"chest","label":"Втяжение верхней части грудной клетки","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — лёгкое","2 — выраженное"],"optionPoints":[0,1,2],"units":null},
+        {"id":"intercostal","label":"Втяжение межреберий","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — лёгкое","2 — выраженное"],"optionPoints":[0,1,2],"units":null},
+        {"id":"xiphoid","label":"Втяжение мечевидного отростка","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — лёгкое","2 — выраженное"],"optionPoints":[0,1,2],"units":null},
+        {"id":"nares","label":"Раздувание крыльев носа","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — минимальное","2 — выраженное"],"optionPoints":[0,1,2],"units":null},
+        {"id":"grunting","label":"Экспираторный стон","type":"CHOICE","unit":"","defaultChecked":false,"points":0,"optional":false,"requiredChoice":true,"min":0,"max":0,"decimals":0,"unitPrefKey":"","options":["0 — нет","1 — слышен стетоскопом","2 — слышен на расстоянии"],"optionPoints":[0,1,2],"units":null}
       ]
     }
   ]

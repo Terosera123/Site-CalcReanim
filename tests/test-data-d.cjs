@@ -483,105 +483,68 @@ test('egfrdose: age is truncated like Java (int) cast', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Opioid conversion
+// MME: opioid burden only, not dose conversion
 // ---------------------------------------------------------------------------
 
-const OPIOID_FACTORS = [1.0, 3.0, 1.5, 0.1];
-const OPIOID_LABELS = ['морфин внутрь', 'морфин в/в', 'оксикодон внутрь', 'трамадол внутрь'];
-const OPIOID_REC_DEFAULT = 'Стартовая доза — 50–75% от расчётной из-за неполной перекрёстной толерантности; титровать по боли и побочным эффектам.';
-const OPIOID_REC_SAME = 'Пересчёт не требуется: выбран один и тот же препарат и путь введения.';
+const OPIOID_FACTORS = [1.0, 1.5, 0.2];
+const OPIOID_REC = 'MME — мера опиоидной нагрузки, а не руководство для перевода доз. Не использовать для выбора стартовой дозы или перехода на другой опиоид; пересчёт и титрацию проводить индивидуально под клиническим наблюдением.';
 const OPIOID_DETAILS = [
-  'Соотношения ориентировочные: у пациента с почечной недостаточностью, пожилого, при нейропатической боли они отличаются.',
-  'При переводе на другой опиоид обязательно предусмотреть препарат «по требованию» и контроль дыхания.'
+  'MME — приблизительная расчётная мера для оценки опиоидной нагрузки; она не предсказывает индивидуальный риск и не подтверждает эквивалентность доз.',
+  'При нескольких опиоидах суммируют MME каждого препарата за сутки; результат не является назначением.'
 ];
 
-test('opioid: minimum is the same-drug message and level NONE', () => {
+test('opioid: only source drug and daily dose remain; result is MME burden', () => {
+  const spec = Shkala.scaleByTag('opioid');
+  assert.deepStrictEqual(spec.fields.map(f => f.id), ['from', 'dose']);
+  assert.ok(!spec.fields.some(f => f.id === 'to'), 'no target opioid or converted dose');
+  const source = spec.fields.find(f => f.id === 'from');
+  assert.deepStrictEqual(source.options, ['морфин внутрь (мг)', 'оксикодон внутрь (мг)', 'трамадол внутрь (мг)']);
+  assert.ok(!source.options.some(label => label.includes('в/в')), 'CDC table does not cover IV morphine');
+
   const o = ev('opioid');
-  assert.strictEqual(o.score, '≈ 0,1 морфин внутрь/сут');
-  assert.strictEqual(o.interpretation, 'Эквивалент морфина внутрь: 0,1 мг');
-  assert.strictEqual(o.recommendation, OPIOID_REC_SAME);
-  assert.strictEqual(o.level, Shkala.LEVEL_NONE);
+  assert.strictEqual(o.score, 'MME: 0,1 мг/сут');
+  assert.strictEqual(o.interpretation, 'Суточная доза в пересчёте на морфин внутрь (MME)');
+  assert.strictEqual(o.recommendation, OPIOID_REC);
+  assert.strictEqual(o.level, Shkala.LEVEL_INFO);
   assert.strictEqual(o.scoreValue, null);
   assert.deepStrictEqual(o.details, OPIOID_DETAILS);
+  assert.ok(!o.recommendation.includes('50–75'));
+  assert.ok(!o.recommendation.includes('Стартовая доза'));
 });
 
-test('opioid: IV morphine 10 mg -> oral morphine 30 mg (factor 3)', () => {
-  const o = ev('opioid', {from: 1, to: 0, dose: 10});
-  assert.strictEqual(o.score, '≈ 30,0 морфин внутрь/сут');
-  assert.strictEqual(o.interpretation, 'Эквивалент морфина внутрь: 30,0 мг');
-  assert.strictEqual(o.recommendation, OPIOID_REC_DEFAULT);
-  assert.strictEqual(o.level, Shkala.LEVEL_INFO);
-  assert.deepStrictEqual(o.details, OPIOID_DETAILS);
+test('opioid: every source drug uses its MME factor and never produces a target dose', () => {
+  assert.strictEqual(OPIOID_FACTORS[2], 0.2, 'CDC 2022 tramadol factor');
+  for (let from = 0; from < OPIOID_FACTORS.length; from++) {
+    const o = ev('opioid', {from, dose: 10});
+    const mme = 10 * OPIOID_FACTORS[from];
+    const where = 'from=' + from;
+    assert.strictEqual(o.score, 'MME: ' + ru(mme, 1) + ' мг/сут', where);
+    assert.strictEqual(o.interpretation, 'Суточная доза в пересчёте на морфин внутрь (MME)', where);
+    assert.strictEqual(o.recommendation, OPIOID_REC, where);
+    assert.deepStrictEqual(o.details, OPIOID_DETAILS, where);
+    assert.strictEqual(o.level, Shkala.LEVEL_INFO, where);
+    assert.strictEqual(o.scoreValue, null, where);
+  }
+  // A stale `to` value from an old saved calculation cannot reintroduce rotation.
+  const legacy = ev('opioid', {from: 0, to: 1, dose: 10});
+  assert.strictEqual(legacy.score, 'MME: 10,0 мг/сут');
+  assert.ok(!legacy.score.includes('морфин внутрь/сут'));
 });
 
-test('opioid: oral morphine 10 mg -> IV morphine 3.3 mg', () => {
-  const o = ev('opioid', {from: 0, to: 1, dose: 10});
-  assert.strictEqual(o.score, '≈ 3,3 морфин в/в/сут');
-  assert.strictEqual(o.interpretation, 'Эквивалент морфина внутрь: 10,0 мг');
-  assert.strictEqual(o.level, Shkala.LEVEL_INFO);
-});
-
-test('opioid: oxycodone oral 20 mg -> tramadol oral 300 mg; tramadol 200 mg -> oxycodone 13.3 mg', () => {
-  const a = ev('opioid', {from: 2, to: 3, dose: 20});
-  assert.strictEqual(a.score, '≈ 300,0 трамадол внутрь/сут');
-  assert.strictEqual(a.interpretation, 'Эквивалент морфина внутрь: 30,0 мг');
-  assert.strictEqual(a.level, Shkala.LEVEL_INFO);
-
-  const b = ev('opioid', {from: 3, to: 2, dose: 200});
-  assert.strictEqual(b.score, '≈ 13,3 оксикодон внутрь/сут');
-  assert.strictEqual(b.interpretation, 'Эквивалент морфина внутрь: 20,0 мг');
-  assert.strictEqual(b.level, Shkala.LEVEL_INFO);
-});
-
-test('opioid: same non-morphine drug stays level NONE with the converted label', () => {
-  const o = ev('opioid', {from: 2, to: 2, dose: 15});
-  assert.strictEqual(o.score, '≈ 15,0 оксикодон внутрь/сут');
-  assert.strictEqual(o.interpretation, 'Эквивалент морфина внутрь: 22,5 мг');
-  assert.strictEqual(o.recommendation, OPIOID_REC_SAME);
-  assert.strictEqual(o.level, Shkala.LEVEL_NONE);
-});
-
-test('opioid: every from/to pair uses the right morphine-equivalence factor', () => {
-  for (let from = 0; from < 4; from++) {
-    for (let to = 0; to < 4; to++) {
-      const o = ev('opioid', {from, to, dose: 10});
-      const meq = 10 * OPIOID_FACTORS[from];
-      const converted = meq / OPIOID_FACTORS[to];
-      const where = 'from=' + from + ',to=' + to;
-      assert.strictEqual(o.score, '≈ ' + ru(converted, 1) + ' ' + OPIOID_LABELS[to] + '/сут', where);
-      assert.strictEqual(o.interpretation, 'Эквивалент морфина внутрь: ' + ru(meq, 1) + ' мг', where);
-      assert.strictEqual(o.level, from === to ? Shkala.LEVEL_NONE : Shkala.LEVEL_INFO, where);
-      assert.strictEqual(o.recommendation, from === to ? OPIOID_REC_SAME : OPIOID_REC_DEFAULT, where);
-      assert.deepStrictEqual(o.details, OPIOID_DETAILS, where);
-      assert.strictEqual(o.scoreValue, null, where);
-    }
+test('opioid: malformed source index clamps to oral morphine', () => {
+  for (const from of [-1, 99]) {
+    const o = ev('opioid', {from, dose: 10});
+    assert.strictEqual(o.score, 'MME: 10,0 мг/сут', String(from));
+    assert.strictEqual(o.interpretation, 'Суточная доза в пересчёте на морфин внутрь (MME)');
+    assert.strictEqual(o.level, Shkala.LEVEL_INFO);
   }
 });
 
-test('opioid: malformed choice indexes clamp to the first option instead of crashing', () => {
-  for (const ov of [{from: 99, to: -1}, {from: -1, to: 99}]) {
-    const o = ev('opioid', {...ov, dose: 10});
-    assert.strictEqual(o.score, '≈ 10,0 морфин внутрь/сут', JSON.stringify(ov));
-    assert.strictEqual(o.interpretation, 'Эквивалент морфина внутрь: 10,0 мг', JSON.stringify(ov));
-    assert.strictEqual(o.level, Shkala.LEVEL_NONE, JSON.stringify(ov));
-  }
-  const clampedTo = ev('opioid', {from: 99, to: 1, dose: 10});
-  assert.strictEqual(clampedTo.score, '≈ 3,3 морфин в/в/сут');
-  assert.strictEqual(clampedTo.level, Shkala.LEVEL_INFO);
-});
-
-test('opioid: Java HALF_UP rounding on shortest decimals (2.55 -> 2,6; 0.15 -> 0,2)', () => {
-  const a = ev('opioid', {from: 2, to: 0, dose: 1.7});
-  assert.strictEqual(a.score, '≈ 2,6 морфин внутрь/сут');
-  assert.strictEqual(a.interpretation, 'Эквивалент морфина внутрь: 2,6 мг');
-
-  const b = ev('opioid', {from: 2, to: 1, dose: 0.3});
-  assert.strictEqual(b.interpretation, 'Эквивалент морфина внутрь: 0,4 мг');
-  assert.strictEqual(b.score, '≈ 0,2 морфин в/в/сут');
-
-  const c = ev('opioid', {from: 2, to: 0, dose: 2.9});
-  assert.strictEqual(c.interpretation, 'Эквивалент морфина внутрь: 4,4 мг');
-  assert.strictEqual(c.score, '≈ 4,4 морфин внутрь/сут');
+test('opioid: locale formatting of MME keeps Java HALF_UP rounding', () => {
+  const a = ev('opioid', {from: 1, dose: 1.7});
+  assert.strictEqual(a.score, 'MME: 2,6 мг/сут');
+  const c = ev('opioid', {from: 1, dose: 2.9});
+  assert.strictEqual(c.score, 'MME: 4,4 мг/сут');
 });
 
 // ---------------------------------------------------------------------------
@@ -604,7 +567,7 @@ function issExpected(ais) {
   let recommendation;
   let level;
   if (iss >= 75) {
-    interpretation = 'Крайне тяжёлая травма (AIS 6)';
+    interpretation = Math.max(...ais) === 6 ? 'Крайне тяжёлая травма (AIS 6)' : 'Крайне тяжёлая травма';
     recommendation = 'Обсудить прогноз; решение о полноте помощи принимается совместно с реаниматологом и хирургом.';
     level = Shkala.LEVEL_DANGER;
   } else if (iss >= 25) {
@@ -655,10 +618,10 @@ test('iss: any AIS 6 region gives 75 and the AIS 6 wording', () => {
   }
 });
 
-test('iss: three AIS 5 regions also reach 75 and use the >= 75 branch', () => {
+test('iss: three AIS 5 regions reach 75 without reading as AIS 6', () => {
   const o = ev('iss', {head: 5, chest: 5, abdomen: 5});
   assert.strictEqual(o.score, 'ISS: 75');
-  assert.strictEqual(o.interpretation, 'Крайне тяжёлая травма (AIS 6)');
+  assert.strictEqual(o.interpretation, 'Крайне тяжёлая травма');
   assert.strictEqual(o.level, Shkala.LEVEL_DANGER);
   assert.deepStrictEqual(o.details, [issDetail([5, 0, 5, 5, 0, 0])]);
 });
@@ -691,11 +654,10 @@ test('iss: top-three selection handles ties and the full region detail line', ()
   assert.deepStrictEqual(ties.details, [issDetail([3, 3, 3, 1, 1, 1])]);
 });
 
-test('iss: AIS values are rounded like Java Math.round', () => {
-  assert.strictEqual(ev('iss', {head: 2.5}).score, 'ISS: 9');
-  assert.strictEqual(ev('iss', {head: 2.5}).details[0], issDetail([3, 0, 0, 0, 0, 0]));
-  assert.strictEqual(ev('iss', {head: 2.4}).score, 'ISS: 4');
-  assert.strictEqual(ev('iss', {head: 2.4}).details[0], issDetail([2, 0, 0, 0, 0, 0]));
+test('iss: each region requires an integer AIS', () => {
+  for (const field of ['head', 'face', 'chest', 'abdomen', 'extremities', 'external']) {
+    assert.strictEqual(ev('iss', {[field]: 2.5}).score, 'Расчёт недоступен');
+  }
 });
 
 test('iss: exhaustive AIS 0-6 grid matches top-three squares and the AIS 6 rule', () => {
@@ -828,18 +790,11 @@ test('rts: respiratory rate coding boundaries (1/6/10/29/30)', () => {
   for (const [rr, cr] of table) checkRtsCase(15, 120, rr, 4, 4, cr);
 });
 
-test('rts: inputs are rounded before coding, like Java Math.round', () => {
-  const up = ev('rts', {gcs: 12.6, sbp: 89.4, rr: 9.6});
-  assert.deepStrictEqual(up.details, [rtsDetail(4, 3, 4)]);
-  assert.strictEqual(up.score, 'RTS: 7,11');
-  assert.strictEqual(up.interpretation, 'Хороший прогноз');
-  assert.strictEqual(up.level, Shkala.LEVEL_NONE);
-
-  const down = ev('rts', {gcs: 12.4, sbp: 89.6, rr: 9.4});
-  assert.deepStrictEqual(down.details, [rtsDetail(3, 4, 2)]);
-  assert.strictEqual(down.score, 'RTS: 6,32');
-  assert.strictEqual(down.interpretation, 'Тяжёлое состояние');
-  assert.strictEqual(down.level, Shkala.LEVEL_WARN);
+test('rts: fractional GCS and respiratory rate are rejected, converted pressure is not rounded', () => {
+  assert.strictEqual(ev('rts', {gcs: 12.6, sbp: 90, rr: 10}).score, 'Расчёт недоступен');
+  assert.strictEqual(ev('rts', {gcs: 13, sbp: 90, rr: 9.6}).score, 'Расчёт недоступен');
+  checkRtsCase(13, 89.99, 10, 4, 3, 4);
+  checkRtsCase(13, 90, 10, 4, 4, 4);
 });
 
 test('rts: Java HALF_UP rounding at 1.605 gives 1,61 (not toFixed 1,60)', () => {
@@ -942,9 +897,11 @@ test('translated printf templates and option labels follow the active language',
     assert.strictEqual(egfr.score, 'Clearance: 150 mL/min');
     assert.strictEqual(egfr.details[0], 'Cockcroft–Gault: 149.9 mL/min; CKD-EPI 2021: 192.6 mL/min/1.73 m²');
 
-    const opioid = ev('opioid', {from: 1, to: 0, dose: 10});
-    assert.strictEqual(opioid.score, '≈ 30.0 morphine oral/day');
-    assert.strictEqual(opioid.interpretation, 'Oral morphine equivalent: 30.0 mg');
+    const opioid = ev('opioid', {from: 1, dose: 10});
+    assert.strictEqual(opioid.score, 'MME: 15.0 mg/day');
+    assert.strictEqual(opioid.interpretation, 'Daily dose expressed as oral morphine equivalents (MME)');
+    assert.ok(opioid.recommendation.includes('not a guide for dose conversion'));
+    assert.ok(!opioid.recommendation.includes('50–75'));
 
     const rts = ev('rts', {gcs: 15, sbp: 120, rr: 20});
     assert.strictEqual(rts.score, 'RTS: 7.84');

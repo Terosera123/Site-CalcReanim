@@ -31,6 +31,22 @@ assert.strictEqual(manualCount, 19, '19 legacy manual forms');
 assert.strictEqual(Object.keys(Shkala.evaluators).length, 43, 'no stray evaluators');
 assert.strictEqual(Object.keys(Shkala.manualScales).length, 19, 'no stray manual forms');
 
+// No data-driven scale may silently turn an unanswered choice into its first option.
+for (const scale of meta.scales) {
+  if (scale.legacy) continue;
+  let hasChoice = false;
+  for (const field of scale.fields || []) {
+    if (field.type === 'CHOICE') {
+      hasChoice = true;
+      assert.strictEqual(field.requiredChoice, true, scale.tag + '.' + field.id + ' must be explicit');
+    }
+  }
+  if (hasChoice) {
+    assert.throws(() => Shkala.evaluators[scale.tag](Shkala.values({}, {}), 0),
+      /заполните все поля/i, scale.tag + ' must reject unanswered choices');
+  }
+}
+
 // Each legacy form must expose at least one input and a working source/description.
 for (const [tag, def] of Object.entries(Shkala.manualScales)) {
   const inputs = (def.fields || []).filter(f => f.type !== 'section' && f.type !== 'info');

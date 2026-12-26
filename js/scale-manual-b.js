@@ -125,10 +125,10 @@
   }
 
   function apacheRespiratoryRateScore(rr) {
-    if (rr <= 0) return 0;
+    if (!finite(rr) || rr < 0) return 0;
     if (rr >= 50) return 4;
     if (rr >= 35) return 3;
-    if (rr >= 25) return 2;
+    if (rr >= 25) return 1;
     if (rr >= 12) return 0;
     if (rr >= 10) return 1;
     if (rr >= 6) return 2;
@@ -305,7 +305,8 @@
       var tempScore = apacheTemperatureScore(v.num('temperature'));
       var mapScore = apacheMapScore(intOrZero(v.num('map')));
       var hrScore = apacheHeartRateScore(intOrZero(v.num('hr')));
-      var rrScore = apacheRespiratoryRateScore(intOrZero(v.num('rr')));
+      var rrRaw = v.num('rr');
+      var rrScore = finite(rrRaw) && rrRaw >= 0 ? apacheRespiratoryRateScore(rrRaw) : 0;
       var naScore = apacheSodiumScore(intOrZero(v.num('sodium')));
       var kScore = apachePotassiumScore(v.num('potassium'));
 
@@ -387,7 +388,7 @@
     age: [0, 7, 12, 15, 16, 18],
     hr: [0, 2, 4, 7, 11],
     sbp: [0, 2, 5, 13],
-    temp: [0, 3, 3],
+    temp: [0, 3],
     paf: [0, 6, 9, 11],
     urine: [0, 4, 11],
     bun: [0, 6, 10],
@@ -619,8 +620,8 @@
     }
   }
 
-  // Spinner index -> points; index 0 is the placeholder (0 points).
-  var SOFA_CARDIO_POINTS = [0, 0, 1, 2, 3, 4];
+  // Spinner index (without placeholder) -> points.
+  var SOFA_CARDIO_POINTS = [0, 1, 2, 3, 4];
 
   S.addManualScale({
     tag: 'sofa',
@@ -630,16 +631,16 @@
       {type: 'number', id: 'pao2', label: tr('PaO2'), required: true, optional: false,
         units: S.unitSet('pao2'), unit: baseUnit('pao2'), unitPrefKey: 'UNIT_PAO2', decimals: 1},
       {type: 'number', id: 'fio2', label: tr('FiO2, %'), placeholder: '21 - 100',
-        required: true, optional: false, decimals: 1},
+        min: 21, max: 100, required: true, optional: false, decimals: 1},
       {type: 'check', id: 'respSupport', label: S.r('sofa_respiratory_support')},
       {type: 'number', id: 'platelets', label: S.r('ui_platelets_10_l'), placeholder: '0 - 1000',
-        decimals: 1, optional: true},
+        min: 0, decimals: 1, required: true, optional: false},
       {type: 'number', id: 'bilirubin', label: S.r('ui_bilirubin'),
         units: S.unitSet('bilirubin'), unit: baseUnit('bilirubin'),
-        unitPrefKey: 'UNIT_BILIRUBIN', decimals: 2, optional: true},
+        unitPrefKey: 'UNIT_BILIRUBIN', min: 0, decimals: 2, required: true, optional: false},
       {type: 'number', id: 'creatinine', label: S.r('ui_creatinine_2'),
         units: S.unitSet('creatinine'), unit: baseUnit('creatinine'),
-        unitPrefKey: 'UNIT_CREATININE', decimals: 2, optional: true},
+        unitPrefKey: 'UNIT_CREATININE', min: 0, decimals: 2, required: true, optional: false},
       {type: 'number', id: 'urine', label: S.r('sofa_urine_label'),
         placeholder: S.r('sofa_urine_hint'), decimals: 0, optional: true},
 
@@ -649,7 +650,8 @@
       gcsField('verbal', S.r('ui_verbal_responses'), 'spinner_verbal_items'),
 
       {type: 'choice', id: 'cardio', label: S.r('ui_cardiovascular_system'), style: 'select',
-        options: items('spinner_gipot_items', false)}
+        required: true, placeholder: placeholderOf('spinner_gipot_items'),
+        options: items('spinner_gipot_items', true)}
     ],
     compute: function (v) {
       var gcs = gcsSum(v, tr('Пожалуйста, выберите все значения ШКГ'));
@@ -658,30 +660,37 @@
       if (!finite(pao2) || pao2 <= 0 || !finite(fio2) || fio2 <= 0) {
         throw new Error(tr('Пожалуйста, введите PaO₂ и FiO₂'));
       }
+      if (fio2 < 21 || fio2 > 100) {
+        throw new Error(S.r('scale_field_out_of_range', 'FiO₂', '21', '100'));
+      }
+
+      // Неизвестные показатели не считаются нормой (0 баллов).
+      var cardioIdx = requiredChoice(v, 'cardio', SOFA_CARDIO_POINTS.length,
+        S.r('scale_choice_required', S.r('ui_cardiovascular_system')));
+      var plt = v.num('platelets');
+      if (!finite(plt) || plt < 0) {
+        throw new Error(S.r('scale_field_required', S.r('ui_platelets_10_l')));
+      }
+      var bili = v.num('bilirubin');
+      if (!finite(bili) || bili < 0) {
+        throw new Error(S.r('scale_field_required', S.r('ui_bilirubin')));
+      }
+      var cr = v.num('creatinine');
+      if (!finite(cr) || cr < 0) {
+        throw new Error(S.r('scale_field_required', S.r('ui_creatinine_2')));
+      }
 
       var respScore = sofaRespiratoryScore(pao2, fio2, v.checked('respSupport'));
       var neuroScore = sofaNeurologicalScore(gcs);
 
-      var cardioIdx = v.choice('cardio');
-      var cardioScore = cardioIdx >= 0 && cardioIdx < SOFA_CARDIO_POINTS.length
-        ? SOFA_CARDIO_POINTS[cardioIdx] : 0;
+      var cardioScore = SOFA_CARDIO_POINTS[cardioIdx];
+      var liverScore = sofaLiverScore(bili / 17.1);
+      var coagScore = sofaCoagulationScore(plt);
 
-      var bili = v.num('bilirubin');
-      var liverScore = finite(bili) && bili > 0 ? sofaLiverScore(bili / 17.1) : 0;
-
-      var plt = v.num('platelets');
-      var coagScore = finite(plt) && plt > 0 ? sofaCoagulationScore(plt) : 0;
-
-      // Mirrors MainActivitysofa.calculateRenalScore(): blank/negative urine is unknown,
-      // an explicit 0 is real anuria (4 points); a blank creatinine alone is unknown too.
-      var cr = v.num('creatinine');
-      if (!finite(cr) || cr < 0) cr = 0;
+      // Отрицательный диурез игнорируется; явный 0 — реальная анурия (4 балла).
       var urineRaw = v.num('urine');
       var urine = finite(urineRaw) && urineRaw >= 0 ? urineRaw : NaN;
-      var renalScore = 0;
-      if (cr > 0 || !isNaN(urine)) {
-        renalScore = sofaRenalScore(cr > 0 ? cr / 88.4 : 0, urine);
-      }
+      var renalScore = sofaRenalScore(cr / 88.4, urine);
 
       var total = respScore + neuroScore + cardioScore + liverScore + coagScore + renalScore;
 
@@ -758,7 +767,7 @@
       {type: 'number', id: 'pao2', label: S.r('ui_pao2_mmhg'), placeholder: S.r('ui_mmhg_3'),
         required: true, optional: false, decimals: 1},
       {type: 'number', id: 'fio2', label: tr('FiO2 (%):'), placeholder: '21-100',
-        required: true, optional: false, decimals: 1},
+        min: 21, max: 100, required: true, optional: false, decimals: 1},
 
       {type: 'choice', id: 'renal', label: S.r('ui_n_3_kidneys'), required: true, style: 'select',
         placeholder: placeholderOf('mods_renal_items'), options: items('mods_renal_items', true)},
@@ -788,6 +797,9 @@
       var fio2 = v.num('fio2');
       if (!finite(pao2) || pao2 <= 0 || !finite(fio2) || fio2 <= 0) {
         throw new Error(tr('Пожалуйста, введите PaO2 и FiO2'));
+      }
+      if (fio2 < 21 || fio2 > 100) {
+        throw new Error(S.r('scale_field_out_of_range', 'FiO₂', '21', '100'));
       }
 
       var cardioScore = MODS_CARDIO_POINTS[cvIdx];
@@ -898,10 +910,10 @@
       // Oxygenation: ANY of the age-specific criteria adds 2 points.
       var younger = age <= 50;
       var pao2Threshold = younger ? 70.0 : 60.0;
-      var spo2Threshold = younger ? 94.0 : 90.0;
+      var spo2Threshold = younger ? 93.0 : 90.0;
       var ratioThreshold = younger ? 333.0 : 250.0;
       if ((pao2 !== null && pao2 < pao2Threshold) ||
-          (spo2 !== null && spo2 < spo2Threshold) ||
+          (spo2 !== null && spo2 <= spo2Threshold) ||
           (pf !== null && pf < ratioThreshold)) {
         total += 2;
       }
@@ -940,7 +952,7 @@
 
   // ================================================================ PORT (PSI)
 
-  // Checkbox order mirrors MainActivityPort.anyRiskFactor().
+  // Checkbox order mirrors MainActivityPort.
   var PORT_RISK_FIELDS = [
     'nursingHome', 'neoplasm', 'liver', 'heartFailure', 'cerebrovascular', 'renal',
     'alteredMental', 'rr30', 'sbp90', 'temperature', 'pulse125',
@@ -952,6 +964,9 @@
     renal: 10, alteredMental: 20, rr30: 20, sbp90: 20, temperature: 15, pulse125: 10,
     ph: 30, bun: 20, sodium: 20, glucose: 10, hct: 10, hypoxia: 10, effusion: 10
   };
+  // Only comorbidity and examination (step 1) exclude class I. Nursing home
+  // and laboratory findings are step 2 points only.
+  var PORT_CLASS_I_EXCLUSIONS = PORT_RISK_FIELDS.slice(1, 11);
 
   S.addManualScale({
     tag: 'port',
@@ -998,17 +1013,17 @@
       var female = v.choice('sex') === 1;
       var total = age - (female ? 10 : 0);
 
-      var anyRiskFactor = false;
+      var anyClassIExclusion = false;
       for (var i = 0; i < PORT_RISK_FIELDS.length; i++) {
         var id = PORT_RISK_FIELDS[i];
         if (v.checked(id)) {
           total += PORT_POINTS[id];
-          anyRiskFactor = true;
+          if (PORT_CLASS_I_EXCLUSIONS.indexOf(id) >= 0) anyClassIExclusion = true;
         }
       }
 
-      // Class I requires age <= 50 AND no risk factors (sex does not count here).
-      var classICriteriaMet = age <= 50 && !anyRiskFactor;
+      // Class I requires age <= 50 and no step 1 exclusion; labs do not block it.
+      var classICriteriaMet = age <= 50 && !anyClassIExclusion;
       var riskClass;
       if (classICriteriaMet) riskClass = 1;
       else if (total > 130) riskClass = 5;

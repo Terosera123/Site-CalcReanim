@@ -6,11 +6,6 @@
   var tr = S.tr;
 
   /** (int) Math.round(...) — Java rounds NaN to 0. */
-  function roundInt(value) {
-    var n = Math.round(value);
-    return isNaN(n) ? 0 : n;
-  }
-
   /** SkfCalculator.cockcroftGault: creatinine in µmol/L, weight in kg. */
   function cockcroftGault(creatinineMkmol, age, weightKg, male) {
     var sexFactor = male ? 1.0 : 0.85;
@@ -236,35 +231,20 @@
   });
 
   S.addEvaluator('opioid', function (v) {
-    var factors = [1.0, 3.0, 1.5, 0.1];
-    var options = [
-      tr('морфин внутрь (мг)'),
-      tr('морфин в/в (мг)'),
-      tr('оксикодон внутрь (мг)'),
-      tr('трамадол внутрь (мг)')
-    ];
+    var factors = [1.0, 1.5, 0.2];
     var from = v.choice('from', factors.length);
-    var to = v.choice('to', factors.length);
     var dose = v.num('dose');
     var morphineEquivalent = dose * factors[from];
-    var converted = morphineEquivalent / factors[to];
-
-    var level = S.LEVEL_INFO;
-    var recommendation = tr('Стартовая доза — 50–75% от расчётной из-за неполной перекрёстной толерантности; титровать по боли и побочным эффектам.');
-    if (from === to) {
-      level = S.LEVEL_NONE;
-      recommendation = tr('Пересчёт не требуется: выбран один и тот же препарат и путь введения.');
-    }
 
     return S.outcome({
-      score: S.printf('≈ %.1f %s/сут', converted, options[to].replace(tr(' (мг)'), '')),
-      interpretation: S.printf('Эквивалент морфина внутрь: %.1f мг', morphineEquivalent),
-      recommendation: recommendation,
+      score: S.printf('MME: %.1f мг/сут', morphineEquivalent),
+      interpretation: tr('Суточная доза в пересчёте на морфин внутрь (MME)'),
+      recommendation: tr('MME — мера опиоидной нагрузки, а не руководство для перевода доз. Не использовать для выбора стартовой дозы или перехода на другой опиоид; пересчёт и титрацию проводить индивидуально под клиническим наблюдением.'),
       details: [
-        tr('Соотношения ориентировочные: у пациента с почечной недостаточностью, пожилого, при нейропатической боли они отличаются.'),
-        tr('При переводе на другой опиоид обязательно предусмотреть препарат «по требованию» и контроль дыхания.')
+        tr('MME — приблизительная расчётная мера для оценки опиоидной нагрузки; она не предсказывает индивидуальный риск и не подтверждает эквивалентность доз.'),
+        tr('При нескольких опиоидах суммируют MME каждого препарата за сутки; результат не является назначением.')
       ],
-      level: level
+      level: S.LEVEL_INFO
     });
   });
 
@@ -274,13 +254,20 @@
 
   S.addEvaluator('iss', function (v) {
     var ais = [
-      roundInt(v.num('head')),
-      roundInt(v.num('face')),
-      roundInt(v.num('chest')),
-      roundInt(v.num('abdomen')),
-      roundInt(v.num('extremities')),
-      roundInt(v.num('external'))
+      v.num('head'),
+      v.num('face'),
+      v.num('chest'),
+      v.num('abdomen'),
+      v.num('extremities'),
+      v.num('external')
     ];
+    if (!ais.every(Number.isInteger)) {
+      return S.outcome({
+        score: tr('Расчёт недоступен'),
+        interpretation: tr('Введите целые значения для баллов и частоты дыхания.'),
+        level: S.LEVEL_WARN
+      });
+    }
     var maxAis = 0;
     var iss = 0;
     var i;
@@ -313,7 +300,7 @@
     var recommendation;
     var level;
     if (iss >= 75) {
-      interpretation = tr('Крайне тяжёлая травма (AIS 6)');
+      interpretation = maxAis === 6 ? tr('Крайне тяжёлая травма (AIS 6)') : tr('Крайне тяжёлая травма');
       recommendation = tr('Обсудить прогноз; решение о полноте помощи принимается совместно с реаниматологом и хирургом.');
       level = S.LEVEL_DANGER;
     } else if (iss >= 25) {
@@ -348,9 +335,16 @@
   });
 
   S.addEvaluator('rts', function (v) {
-    var gcs = roundInt(v.num('gcs'));
-    var sbp = roundInt(v.num('sbp'));
-    var rr = roundInt(v.num('rr'));
+    var gcs = v.num('gcs');
+    var sbp = v.num('sbp');
+    var rr = v.num('rr');
+    if (!Number.isInteger(gcs) || !Number.isInteger(rr)) {
+      return S.outcome({
+        score: tr('Расчёт недоступен'),
+        interpretation: tr('Введите целые значения для баллов и частоты дыхания.'),
+        level: S.LEVEL_WARN
+      });
+    }
 
     var codedGcs;
     if (gcs >= 13) {
@@ -366,13 +360,13 @@
     }
 
     var codedSbp;
-    if (sbp > 89) {
+    if (sbp >= 90) {
       codedSbp = 4;
     } else if (sbp >= 76) {
       codedSbp = 3;
     } else if (sbp >= 50) {
       codedSbp = 2;
-    } else if (sbp >= 1) {
+    } else if (sbp > 0) {
       codedSbp = 1;
     } else {
       codedSbp = 0;

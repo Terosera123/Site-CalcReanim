@@ -426,7 +426,18 @@
   Shkala.evaluators = {};
   Shkala.addEvaluator = function (tag, fn) {
     if (typeof fn !== 'function') throw new Error('Evaluator for ' + tag + ' is not a function');
-    Shkala.evaluators[tag] = fn;
+    Shkala.evaluators[tag] = function (values, sum) {
+      var scale = Shkala.scaleByTag(tag);
+      if (scale) {
+        for (var i = 0; i < scale.fields.length; i++) {
+          var field = scale.fields[i];
+          if (field.type === 'CHOICE' && field.requiredChoice && !values.hasChoice(field.id)) {
+            throw new Error(Shkala.tr('Пожалуйста, заполните все поля'));
+          }
+        }
+      }
+      return fn(values, sum);
+    };
   };
 
   Shkala.manualScales = {};
