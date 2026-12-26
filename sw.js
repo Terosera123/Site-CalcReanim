@@ -1,5 +1,5 @@
 /* Service worker: makes the entire calculator available offline. */
-const CACHE = 'shkala-kom-glazgo-v20';
+const CACHE = 'shkala-kom-glazgo-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -33,7 +33,6 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
       .then(cache => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -78,3 +77,5 @@ self.addEventListener('fetch', event => {
     }))
   );
 });
+
+self.addEventListener('message', event => { if (event.data && event.data.type === 'APPLY_UPDATE') self.skipWaiting(); });

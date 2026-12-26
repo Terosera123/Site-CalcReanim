@@ -156,4 +156,19 @@ test('english share footer and CSV header localize', () => {
   Shkala.setLanguage('ru');
 });
 
+test('calculation version survives export, import and note changes; legacy stays unknown', () => {
+  reset();
+  const saved = Store.addHistory(entry({calculationVersion: '2026-12-26.1'}));
+  Store.setNote(saved.id, 'version test');
+  const json = Store.exportJSON();
+  Store.clearHistory();
+  Store.importJSON(json);
+  assert.strictEqual(Store.getHistory()[0].calculationVersion, '2026-12-26.1');
+  const parsed = JSON.parse(json);
+  delete parsed.entries[0].calculationVersion;
+  Store.clearHistory();
+  Store.importJSON(JSON.stringify(parsed));
+  assert.strictEqual(Store.getHistory()[0].calculationVersion, '');
+});
+
 console.log(`store: ${passed} checks passed`);

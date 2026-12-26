@@ -4,6 +4,7 @@
 
   var S = window.Shkala;
   var Store = S.store;
+  var CALCULATION_VERSION = '2026-12-26.1';
   var Icons = window.ShkalaIcons || {};
   var I18N = S.i18nData;
   var POLICIES = window.ShkalaWebPolicies || {};
@@ -19,6 +20,15 @@
   /* Strings that exist neither in the Android resources nor in the app's
    * phrase dictionary (web-only interface bits). */
   var EXTRA = {
+    draftSaved: {"ru": "Черновик сохранён", "en": "Draft saved", "de": "Entwurf gespeichert", "fr": "Brouillon enregistré"},
+    progress: {"ru": "Заполнено", "en": "Completed", "de": "Ausgefüllt", "fr": "Rempli"},
+    nextMissing: {"ru": "К следующему пропуску", "en": "Next missing field", "de": "Nächstes fehlendes Feld", "fr": "Champ manquant suivant"},
+    printReport: {"ru": "Печать / PDF", "en": "Print / PDF", "de": "Drucken / PDF", "fr": "Imprimer / PDF"},
+    algorithm: {"ru": "Версия расчёта", "en": "Calculation version", "de": "Berechnungsversion", "fr": "Version du calcul"},
+    unknownVersion: {"ru": "неизвестна", "en": "unknown", "de": "unbekannt", "fr": "inconnue"},
+    offlineReady: {"ru": "Готово к работе без интернета", "en": "Ready for offline use", "de": "Offline verfügbar", "fr": "Disponible hors connexion"},
+    updateReady: {"ru": "Доступно обновление — применить", "en": "Update available — apply", "de": "Update verfügbar — anwenden", "fr": "Mise à jour disponible — appliquer"},
+
     whatsNew: {ru: 'Что нового', en: "What's new", de: 'Neuigkeiten', fr: 'Nouveautés'},
     close: {ru: 'Закрыть', en: 'Close', de: 'Schließen', fr: 'Fermer'},
     choose: {ru: 'Выбрать', en: 'Choose', de: 'Auswählen', fr: 'Choisir'},
@@ -802,7 +812,10 @@
     if (historyId) {
       entry = Store.getHistory().find(function (e) { return e.id === historyId && e.tag === tag && Store.canReopen(e); }) || null;
     }
-    var inputs = entry ? Store.normalizeInputs(entry.inputs) : null;
+    var draft = null;
+    try { draft = JSON.parse(localStorage.getItem('shkala.draft.' + tag)); } catch (e) {}
+    if (!entry && draft && draft.version === CALCULATION_VERSION && draft.unitIndex) fields.forEach(function (f) { var idx = draft.unitIndex[f.id]; if (f.units && Number.isInteger(idx) && idx >= 0 && idx < f.units.length) unitIndex[f.id] = idx; });
+    var inputs = entry ? Store.normalizeInputs(entry.inputs) : draft && draft.version === CALCULATION_VERSION ? Store.normalizeInputs(draft.inputs) : null;
     var initial = {};
     fields.forEach(function (f) {
       if (f.type === 'section' || f.type === 'info') return;
@@ -831,6 +844,8 @@
       unitIndex: unitIndex,
       initial: initial,
       reopened: !!entry,
+      originalEntry: entry,
+      draft: !entry && draft && draft.version === CALCULATION_VERSION ? draft : null,
       result: null,
       savedAt: null,
       savedEntryId: null,
@@ -1022,6 +1037,7 @@
       esc(savedLabel) + '</span>' +
       '<button type="button" class="btn btn-tonal btn-share" data-action="share-result">' + icon('ic_share') +
       '<span>' + esc(S.r('result_share')) + '</span></button></div>';
+    html += '<button type="button" class="btn btn-tonal" data-action="print-report">' + esc(x('printReport')) + '</button>';
     var related = relatedFor(scaleState.tag);
     if (related.length) {
       html += '<div class="related-section"><h3 class="related-title">' + esc(S.r('related_title')) + '</h3><div class="chips">' +
@@ -1045,6 +1061,8 @@
     var meta = def.meta;
     var body = '';
     if (def.intro) body += '<div class="info-box intro-box tone-info">' + newline(def.intro) + '</div>';
+    body += '<div class="form-tools"><span id="form-progress" role="status"></span><button type="button" class="text-btn" data-action="next-missing">' + esc(x('nextMissing')) + '</button><span id="draft-status"></span></div>';
+    if (scaleState.originalEntry) body += '<details class="original-result"><summary>' + esc(S.formatDate(scaleState.originalEntry.time, true)) + ' · ' + esc(x('algorithm')) + ': ' + esc(scaleState.originalEntry.calculationVersion || x('unknownVersion')) + '</summary><p>' + newline(scaleState.originalEntry.body) + '</p></details>';
     body += '<form id="scale-form" novalidate>' +
       formGroupsHTML(def.fields, scaleState, parsed.tag) +
       '<div id="form-error" class="form-error" role="alert" hidden></div>' +
@@ -1066,6 +1084,8 @@
       '<span class="hero-icon-badge">' + icon(meta.icon) + '</span></section>' +
       body + '</div></main>';
     document.title = meta.title + ' — ' + appName();
+    if (scaleState.draft && scaleState.draft.display) scaleState.fields.forEach(function (f) { var w = fieldWrap(f.id); var input = w && w.querySelector('input[data-field-type=number]'); if (input && Object.prototype.hasOwnProperty.call(scaleState.draft.display, f.id)) input.value = scaleState.draft.display[f.id]; });
+    updateProgress();
     if (scaleState.reopened) {
       // Поля восстановлены из истории; расчёт выполняется по кнопке, как в приложении.
     }
@@ -1222,6 +1242,41 @@
     return total;
   }
 
+  function updateProgress() {
+    if (!document.getElementById('scale-form') || !state.scale) return;
+    var errors = validateAndRead().errors;
+    var total = state.scale.fields.filter(function (f) { var w = fieldWrap(f.id); return w && !w.hidden && (f.type === 'number' && !f.optional || f.type === 'choice' && f.required); }).length;
+    var el = document.getElementById('form-progress');
+    if (el) el.textContent = x('progress') + ': ' + Math.max(0, total - errors.length) + ' / ' + total;
+  }
+
+  function saveDraft() {
+    if (!document.getElementById('scale-form') || !state.scale) return;
+    var data = collectValues(true);
+    var cleanHash = '#/scale/' + encodeURIComponent(state.scale.tag);
+    if (currentRouteHash().indexOf('?h=') >= 0) { history.replaceState({depth: navDepth}, '', cleanHash); renderedHash = cleanHash; }
+    try {
+      localStorage.setItem('shkala.draft.' + state.scale.tag, JSON.stringify({version: CALCULATION_VERSION, time: Date.now(), inputs: {choices: data.choices, numbers: data.numbers}, display: data.display, unitIndex: state.scale.unitIndex}));
+      var el = document.getElementById('draft-status');
+      if (el) el.textContent = x('draftSaved') + ' · ' + S.formatDate(Date.now(), true);
+    } catch (e) { /* Storage can be unavailable; the current form stays usable. */ }
+    updateProgress();
+  }
+
+  function printReport() {
+    if (!state.scale || !state.scale.result) { toast(S.r('result_need_calc')); return; }
+    var old = document.getElementById('print-report'); if (old) old.remove();
+    var report = document.createElement('article'); report.id = 'print-report';
+    var data = state.scale.resultInputs;
+    report.innerHTML = '<h1>' + esc(state.scale.def.meta.title) + '</h1><p>' + esc(S.formatDate(state.scale.savedAt, true)) + ' · ' + esc(x('algorithm')) + ': ' + CALCULATION_VERSION + '</p>' +
+      state.scale.fields.map(function (f) {
+        if (!data || !Object.prototype.hasOwnProperty.call(data.numbers, f.id) && !Object.prototype.hasOwnProperty.call(data.choices, f.id)) return '';
+        var value = f.type === 'number' ? data.display[f.id] + ' ' + (f.units ? unitFor(f, {unitIndex: state.scale.resultUnitIndex}).label || '' : '') : f.type === 'choice' ? f.options[data.choices[f.id]] : String(data.choices[f.id]);
+        return '<p>' + esc(f.label || f.id) + ': ' + esc(value) + '</p>';
+      }).join('') + '<hr><div>' + newline(S.outcomeBody(state.scale.result)) + '</div>' + sourceHTML(state.scale.def);
+    document.body.appendChild(report); window.print();
+  }
+
   function calculateScale() {
     if (!state.scale) return;
     var checked = validateAndRead();
@@ -1250,12 +1305,16 @@
     var inputs = {choices: checked.collected.choices, numbers: checked.collected.numbers};
     var entry = Store.addHistory({
       tag: scaleState.tag,
+      calculationVersion: CALCULATION_VERSION,
       scale: def.meta.title,
       body: body,
       inputs: inputs,
       time: Date.now()
     });
     scaleState.result = outcome;
+    scaleState.resultInputs = checked.collected;
+    scaleState.resultUnitIndex = Object.assign({}, scaleState.unitIndex);
+    try { localStorage.removeItem("shkala.draft." + scaleState.tag); } catch (e) {}
     scaleState.savedAt = entry ? entry.time : Date.now();
     scaleState.savedEntryId = entry ? entry.id : null;
     if (entry) {
@@ -1296,6 +1355,7 @@
   function resetScale() {
     if (!state.scale) return;
     var tag = state.scale.tag;
+    try { localStorage.removeItem('shkala.draft.' + tag); } catch (e) {}
     var cleanHash = '#/scale/' + encodeURIComponent(tag);
     if (currentRouteHash() !== cleanHash) {
       try {
@@ -1390,6 +1450,7 @@
     closeModal(true);
     clearFormErrors();
     updateConditionalFields();
+    saveDraft();
   }
 
   function pickUnit(index) {
@@ -1398,6 +1459,7 @@
     closeModal(true);
     updateUnitUI(fieldId, index);
     updateConditionalFields();
+    saveDraft();
   }
 
   function cssEscape(value) {
@@ -2011,6 +2073,8 @@
           }
           break;
         }
+        case 'print-report': printReport(); break;
+        case 'next-missing': showFormErrors(validateAndRead().errors.slice(0, 1)); break;
         case 'edit-note': openNoteModal(actionEl.getAttribute('data-id')); break;
         case 'note-save': saveNote(); break;
         case 'note-remove': removeNote(); break;
@@ -2077,6 +2141,7 @@
     if (t.matches && t.matches('[data-field-id]')) {
       clearFormErrors();
       updateConditionalFields();
+    saveDraft();
       return;
     }
     if (t.id === 'import-file') {
@@ -2114,6 +2179,7 @@
       return;
     }
     if (t.matches && t.matches('[data-field-type="number"]')) {
+      saveDraft();
       clearFormErrors();
     }
   });
@@ -2203,7 +2269,18 @@
 
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !/[?&]nosw=1(?:&|$)/.test(location.search)) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () { /* offline cache is optional */ });
+      navigator.serviceWorker.register('./sw.js').then(function (registration) {
+        function offerUpdate() {
+          if (!registration.waiting) return;
+          var button = document.getElementById('update-button');
+          if (!button) { button = document.createElement('button'); button.id = 'update-button'; button.className = 'btn btn-primary update-button'; document.body.appendChild(button); }
+          button.textContent = x('updateReady');
+          button.onclick = function () { saveDraft(); registration.waiting.postMessage({type: 'APPLY_UPDATE'}); };
+        }
+        offerUpdate();
+        registration.addEventListener('updatefound', function () { var worker = registration.installing; if (worker) worker.addEventListener('statechange', function () { if (worker.state === 'installed') { if (navigator.serviceWorker.controller) offerUpdate(); else toast(x('offlineReady')); } }); });
+        navigator.serviceWorker.addEventListener('controllerchange', function () { saveDraft(); location.reload(); });
+      }).catch(function () {});
     });
   }
 })();

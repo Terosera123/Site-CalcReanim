@@ -1698,3 +1698,23 @@ body.modal-open { overflow: hidden; }
     scroll-behavior: auto !important;
   }
 }
+
+.form-tools { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:16px 0; }
+#draft-status { font-size:12px; }
+.btn-calculate { position:sticky; bottom:12px; z-index:5; }
+.update-button { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:100; }
+#print-report { display:none; }
+@media (min-width:1100px) {
+  :root { --shell:1100px; }
+  .scale-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .scale-body { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:24px; align-items:start; }
+  .scale-hero,.form-tools,.original-result { grid-column:1 / -1; }
+  #scale-form { grid-column:1; grid-row:span 5; }
+  #result-region { grid-column:2; position:sticky; top:24px; }
+}
+@media print {
+  body > * { display:none !important; }
+  body > #print-report { display:block !important; color:black; background:white; font:12pt/1.5 sans-serif; }
+  #print-report a { color:black; }
+  @page { margin:18mm; }
+}

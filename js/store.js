@@ -187,6 +187,7 @@
     var inputs = normalizeInputs(entry.inputs);
     var clean = {
       id: entry.id || localUid('calc'),
+      calculationVersion: String(entry.calculationVersion || ''),
       tag: entry.tag || '',
       scale: entry.scale || '',
       body: String(entry.body || '').trim(),
@@ -198,6 +199,7 @@
     for (var i = 0; i < entries.length; i++) {
       var existing = entries[i];
       if (existing.scale === clean.scale && existing.body === clean.body &&
+          (existing.calculationVersion || '') === clean.calculationVersion &&
           Math.abs((existing.time || 0) - clean.time) < DUPLICATE_WINDOW_MS) {
         return existing;
       }
@@ -242,6 +244,7 @@
     var inputs = normalizeInputs(entry.inputs);
     return {
       id: entry.id || '',
+      calculationVersion: String(entry.calculationVersion || ''),
       tag: entry.tag || '',
       scale: entry.scale || '',
       body: entry.body || '',
@@ -271,6 +274,7 @@
     if (!id) id = 'legacy-' + time + '-' + hashString(scale + '\u0000' + body);
     return {
       id: id,
+      calculationVersion: typeof raw.calculationVersion === 'string' ? raw.calculationVersion.slice(0, 80) : '',
       tag: typeof raw.tag === 'string' ? raw.tag : '',
       scale: scale,
       body: body,

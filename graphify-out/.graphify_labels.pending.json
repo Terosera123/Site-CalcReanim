@@ -23,7 +23,7 @@
   "21": "renderHomeResults",
   "22": "test-data-b.cjs",
   "23": "test-data-a.cjs",
-  "24": "ref_path",
+  "24": "browser-pwa.mjs",
   "25": "Porting the Android calculators to the website",
   "26": "core.js",
   "27": "Калькулятор Реаниматолога — веб-версия",
@@ -33,6 +33,7 @@
   "31": "test-policies.cjs",
   "32": "scale-data-a.js",
   "33": "scale-data-d.js",
+  "34": "cdp.mjs",
   "35": "JSONException",
   "36": "AGENTS.md",
   "37": "scale-data-c.js",
@@ -46,5 +47,7 @@
   "45": "scale-data-b.js",
   "46": "web-policies.js",
   "47": "dump-java.ps1",
-  "48": "audit-i18n.cjs"
+  "48": "newline",
+  "49": "ref_path",
+  "50": "audit-i18n.cjs"
 }

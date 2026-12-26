@@ -13,6 +13,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const MIME = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png'};
 
+let upgrade = false;
 const server = http.createServer((req, res) => {
   try {
     let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -20,7 +21,8 @@ const server = http.createServer((req, res) => {
     const file = path.resolve(ROOT, '.' + rel);
     if (!file.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
     res.writeHead(200, {'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store'});
-    res.end(fs.readFileSync(file));
+    const data = fs.readFileSync(file);
+    res.end(upgrade && rel === '/sw.js' ? data.toString('utf8').replace('shkala-kom-glazgo-v21', 'shkala-kom-glazgo-test-update') : data);
   } catch (e) { res.writeHead(404); res.end('not found'); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -103,6 +105,14 @@ try {
   await evaluate(`location.hash='#/history'`);
   ok(await waitFor(`document.querySelector('.history-title') || document.querySelector('.topbar-title')?.textContent === 'История'`), 'history loads offline');
   await send('Network.emulateNetworkConditions', {offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1, connectionType: 'wifi'});
+  await evaluate(`location.hash='#/scale/glasgow'`);
+  ok(await waitFor(`!!document.querySelector('[data-field-id="eye"]')`), 'form before upgrade');
+  await evaluate(`document.querySelector('[data-field-id="eye"]').dataset.selected = '1'`);
+  upgrade = true;
+  await evaluate(`navigator.serviceWorker.getRegistration().then(r => r.update())`);
+  ok(await waitFor(`!!document.querySelector('#update-button')`, 10000), 'update is offered before reload');
+  await evaluate(`document.querySelector('#update-button').click()`);
+  ok(await waitFor(`document.querySelector('[data-field-id="eye"]')?.dataset.selected === '1' && !document.querySelector('#update-button')`, 10000), 'unfinished form survives applying update');
   ok(pageErrors.length === 0, 'no page errors: ' + pageErrors.join(' | '));
   console.log(`PWA offline test: ${checks} checks passed (${cached.n} cached assets).`);
 } catch (e) {
