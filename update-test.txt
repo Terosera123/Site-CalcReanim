@@ -1,2 +1,0 @@
-PWA update test: v25
-This release tests the existing Update button. No calculator or interface changes.
