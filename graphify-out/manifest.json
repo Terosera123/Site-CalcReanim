@@ -1,8 +1,8 @@
 {
   "css/styles.css": {
-    "mtime": 1798316427.776656,
-    "seen": 1798316534.5033197,
-    "ast_hash": "6063c6e5c0f740fcd1042354ed4a7e32",
+    "mtime": 1798402482.033234,
+    "seen": 1798402538.288211,
+    "ast_hash": "8c45782fd23a73cb44b835deb549ca87",
     "semantic_hash": ""
   },
   "data/oracle-blank.json": {
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "js/app.js": {
-    "mtime": 1798316427.5860493,
-    "seen": 1798316534.5033324,
-    "ast_hash": "17cc60f1d1f6e793dd477b5306d1d52c",
+    "mtime": 1798402481.8736098,
+    "seen": 1798402538.2882261,
+    "ast_hash": "fae72d028b69336f98132bae80c96ef5",
     "semantic_hash": ""
   },
   "js/core.js": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1798316428.123773,
-    "seen": 1798316534.5033524,
-    "ast_hash": "6faeaffa8f57835c606b78aee459d216",
+    "mtime": 1798402482.1879723,
+    "seen": 1798402538.2882452,
+    "ast_hash": "54f08741b3d44e60ba75672e4685f316",
     "semantic_hash": ""
   },
   "tests/_load.cjs": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "tests/browser-pwa.mjs": {
-    "mtime": 1798316463.4216678,
-    "seen": 1798316534.503356,
-    "ast_hash": "a28f6ef9184d7062d3e63c886c297395",
+    "mtime": 1798402757.3432639,
+    "seen": 1798402786.8185554,
+    "ast_hash": "e8ac371a466295159eb1a785c75edfb8",
     "semantic_hash": ""
   },
   "tests/browser-smoke.mjs": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798316531.3530502,
-    "seen": 1798316534.503386,
-    "ast_hash": "69491c41bbb54d03418940401144b25a",
+    "mtime": 1798402482.3434553,
+    "seen": 1798402538.288278,
+    "ast_hash": "6d0334889ccd95351794571a07d2cb78",
     "semantic_hash": ""
   },
   "index.html": {
@@ -372,68 +372,68 @@
     "semantic_hash": ""
   },
   "tests/screenshots/01-onboarding-language.png": {
-    "mtime": 1798316466.909772,
-    "seen": 1798316534.503399,
+    "mtime": 1798402772.1378512,
+    "seen": 1798402786.8186083,
     "ast_hash": "9aa08df3cb52d602f30c669892a5224e",
     "semantic_hash": ""
   },
   "tests/screenshots/02-disclaimer.png": {
-    "mtime": 1798316467.0431828,
-    "seen": 1798316534.5033998,
+    "mtime": 1798402772.1388507,
+    "seen": 1798402786.8186095,
     "ast_hash": "a08946df4fe70a1331ad974549ae7729",
     "semantic_hash": ""
   },
   "tests/screenshots/03-settings-light.png": {
-    "mtime": 1798316469.7585714,
-    "seen": 1798316534.503401,
+    "mtime": 1798402772.1388507,
+    "seen": 1798402786.8186107,
     "ast_hash": "a9a0879959735b26e1c0e8b3f81b88c2",
     "semantic_hash": ""
   },
   "tests/screenshots/04-gcs-form.png": {
-    "mtime": 1798316472.4679778,
-    "seen": 1798316534.5034018,
+    "mtime": 1798402772.1398504,
+    "seen": 1798402786.8186119,
     "ast_hash": "0965fbe1f868fa907780440c63ed74c7",
     "semantic_hash": ""
   },
   "tests/screenshots/05-gcs-result.png": {
-    "mtime": 1798316473.7425277,
-    "seen": 1798316534.5034025,
+    "mtime": 1798402772.1408541,
+    "seen": 1798402786.818613,
     "ast_hash": "649a76c8cddaf869016920f45e50affb",
     "semantic_hash": ""
   },
   "tests/screenshots/06-history.png": {
-    "mtime": 1798316475.1507232,
-    "seen": 1798316534.5034034,
+    "mtime": 1798402772.1418538,
+    "seen": 1798402786.8186142,
     "ast_hash": "edf26983ca3298a8336cff721631ede1",
     "semantic_hash": ""
   },
   "tests/screenshots/07-settings.png": {
-    "mtime": 1798316476.7908378,
-    "seen": 1798316534.5034046,
+    "mtime": 1798402594.4336908,
+    "seen": 1798402786.8186152,
     "ast_hash": "c7d19e760d2dd336821f6cae9e6b73ec",
     "semantic_hash": ""
   },
   "tests/screenshots/08-home-hidden-search.png": {
-    "mtime": 1798316477.1545205,
-    "seen": 1798316534.5034053,
+    "mtime": 1798402772.1418538,
+    "seen": 1798402786.8186166,
     "ast_hash": "80054c30d7f8edd4a04cda4c221f186c",
     "semantic_hash": ""
   },
   "tests/screenshots/09-all-scales.png": {
-    "mtime": 1798316477.364419,
-    "seen": 1798316534.5034063,
+    "mtime": 1798402595.0369053,
+    "seen": 1798402786.8186176,
     "ast_hash": "11a79da110e9299d110010333a37b6a6",
     "semantic_hash": ""
   },
   "tests/screenshots/10-settings-light.png": {
-    "mtime": 1798316478.2996156,
-    "seen": 1798316534.503407,
+    "mtime": 1798402772.142851,
+    "seen": 1798402786.8186188,
     "ast_hash": "b383cc0237a3edab67dadeefe451f122",
     "semantic_hash": ""
   },
   "tests/screenshots/11-desktop-home.png": {
-    "mtime": 1798316485.9532866,
-    "seen": 1798316534.5034082,
+    "mtime": 1798402772.1438515,
+    "seen": 1798402786.8186202,
     "ast_hash": "8313e22aabcd6fb9fbfd5ca57426b803",
     "semantic_hash": ""
   },
@@ -450,20 +450,20 @@
     "semantic_hash": ""
   },
   "tmp/pdfs/entry.pdf": {
-    "mtime": 1798316475.6149588,
-    "seen": 1798316534.503392,
+    "mtime": 1798402772.146359,
+    "seen": 1798402786.8186,
     "ast_hash": "19fe153ed4b7fe41224f53f29c1ebf81",
     "semantic_hash": ""
   },
   "tmp/pdfs/history.pdf": {
-    "mtime": 1798316475.5130572,
-    "seen": 1798316534.503393,
+    "mtime": 1798402772.1473618,
+    "seen": 1798402786.818601,
     "ast_hash": "9ca7c0464641d25a0bb11ecd581b6d31",
     "semantic_hash": ""
   },
   "tmp/pdfs/long.pdf": {
-    "mtime": 1798316476.0564935,
-    "seen": 1798316534.503394,
+    "mtime": 1798402772.1613588,
+    "seen": 1798402786.818602,
     "ast_hash": "6545ba2dbcadc9402a2b559d31dd49b1",
     "semantic_hash": ""
   },
@@ -480,14 +480,14 @@
     "semantic_hash": ""
   },
   "tmp/pdfs/bmi-print-1280.pdf": {
-    "mtime": 1798316486.6286757,
-    "seen": 1798316534.5033896,
+    "mtime": 1798402772.1453555,
+    "seen": 1798402786.8185973,
     "ast_hash": "a9a7c7fdc77cdcf3cd88a7df17f8d196",
     "semantic_hash": ""
   },
   "tmp/pdfs/bmi-print-390.pdf": {
-    "mtime": 1798316486.6697803,
-    "seen": 1798316534.503391,
+    "mtime": 1798402772.146359,
+    "seen": 1798402786.8185987,
     "ast_hash": "a9a7c7fdc77cdcf3cd88a7df17f8d196",
     "semantic_hash": ""
   },

@@ -22,7 +22,8 @@ const server = http.createServer((req, res) => {
     if (!file.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
     res.writeHead(200, {'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store'});
     const data = fs.readFileSync(file);
-    res.end(upgrade && rel === '/sw.js' ? data.toString('utf8').replace(/shkala-kom-glazgo-v\d+/, 'shkala-kom-glazgo-test-update') : data);
+    res.end(upgrade && rel === '/sw.js' ? data.toString('utf8').replace(/shkala-kom-glazgo-v\d+/, 'shkala-kom-glazgo-test-update') :
+      upgrade && rel === '/js/app.js' ? data.toString('utf8') + '\nwindow.__pwaRelease = "updated";' : data);
   } catch (e) { res.writeHead(404); res.end('not found'); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -82,6 +83,28 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
+  // Accelerate only the five-minute poll and its clock after the simulated deploy.
+  await send('Page.addScriptToEvaluateOnNewDocument', {source: `
+    if (typeof ServiceWorkerRegistration !== 'undefined') {
+      const realNow = Date.now;
+      const realInterval = window.setInterval;
+      const realUpdate = ServiceWorkerRegistration.prototype.update;
+      window.__pwaChecks = 0;
+      ServiceWorkerRegistration.prototype.update = function () {
+        window.__pwaChecks++;
+        return realUpdate.call(this);
+      };
+      window.__pwaClock = 0;
+      Date.now = () => realNow() + window.__pwaClock;
+      window.setInterval = function (fn, ms, ...args) {
+        if (ms !== 5 * 60 * 1000) return realInterval(fn, ms, ...args);
+        window.__pwaPollInstalled = true;
+        return realInterval(() => {
+          if (window.__pwaPoll) { window.__pwaClock += ms; fn(...args); }
+        }, 100);
+      };
+    }
+  `});
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true, screenWidth: 390, screenHeight: 844});
   await send('Page.navigate', {url: BASE + '/index.html'});
   ok(await waitFor(`!!window.Shkala && !!window.Shkala.store`), 'app scripts loaded online');
@@ -91,6 +114,17 @@ try {
   await send('Page.reload', {ignoreCache: false});
   ok(await waitFor(`!!document.querySelector('.home-title')`), 'home after install reload');
   ok(await waitFor(`!!navigator.serviceWorker.controller`, 5000), 'page is controlled by the service worker');
+  ok(await waitFor(`window.__pwaPollInstalled`), 'automatic update checks are registered');
+  ok(await evaluate(`!document.querySelector('#update-button')`), 'no update button when already current');
+  const requestsBeforeBurst = await evaluate(`window.__pwaChecks`);
+  await evaluate(`for (let i=0; i<5; i++) { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('online')); }`);
+  await sleep(250);
+  ok(await evaluate(`window.__pwaChecks === ${requestsBeforeBurst}`), 'resume events within one minute do not repeat registration check');
+  await evaluate(`window.__pwaClock += 60000; for (let i=0; i<5; i++) { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('online')); }`);
+  ok(await waitFor(`navigator.serviceWorker.getRegistration().then(r => !r.installing)`), 'resume check completes');
+  await sleep(250);
+  ok(await evaluate(`window.__pwaChecks === ${requestsBeforeBurst + 1}`), 'returning to tab checks once after cooldown despite event burst');
+  ok(await evaluate(`!document.querySelector('#update-button')`), 'unchanged release does not offer update after checking');
   await evaluate(`window.__reloadSentinel = true; navigator.serviceWorker.dispatchEvent(new Event('controllerchange'));`);
   await sleep(500);
   ok(await evaluate(`window.__reloadSentinel === true`), 'background controller change does not reload the page');
@@ -98,6 +132,11 @@ try {
   ok(cached.n >= 20, 'all assets are precached (' + cached.n + ')');
 
   await send('Network.emulateNetworkConditions', {offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0, connectionType: 'none'});
+  const requestsOffline = await evaluate(`window.__pwaChecks`);
+  await evaluate(`window.__pwaPoll = true`);
+  await sleep(350);
+  await evaluate(`window.__pwaPoll = false`);
+  ok(await evaluate(`window.__pwaChecks === ${requestsOffline}`), 'scheduled checks skip the offline page');
   await send('Page.reload', {ignoreCache: true});
   const offlineHome = await waitFor(`!!document.querySelector('.home-title') && document.querySelectorAll('.scale-card').length === 62`, 8000);
   ok(offlineHome, 'home and all 62 scales load offline');
@@ -108,15 +147,44 @@ try {
   ok(await evaluate(`Shkala.historyPdf([{scale:'ШКГ', time:Date.now(), body:'Результат: 15'}], {title:'Калькулятор', version:'Версия', unknown:'?', note:'Заметка'}).type === 'application/pdf'`), 'real PDF can be created offline');
   await evaluate(`location.hash='#/history'`);
   ok(await waitFor(`document.querySelector('.history-title') || document.querySelector('.topbar-title')?.textContent === 'История'`), 'history loads offline');
+  const requestsBeforeOnline = await evaluate(`window.__pwaChecks`);
+  ok(await waitFor(`window.__pwaPollInstalled`), 'offline page registers automatic checks');
+  await evaluate(`window.__pwaClock += 60000`);
   await send('Network.emulateNetworkConditions', {offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1, connectionType: 'wifi'});
+  await sleep(400);
+  ok(await evaluate(`window.__pwaChecks === ${requestsBeforeOnline + 1}`), 'restoring network automatically checks for an update');
   await evaluate(`location.hash='#/scale/glasgow'`);
   ok(await waitFor(`!!document.querySelector('[data-field-id="eye"]')`), 'form before upgrade');
   await evaluate(`document.querySelector('[data-field-id="eye"]').dataset.selected = '1'`);
+  const history = JSON.stringify([{id: 'pwa-history', tag: 'glasgow', time: 1700000000000, body: 'Saved result', note: 'Keep me'}]);
+  await evaluate(`Shkala.store.saveHistory(${history}); window.__reloadSentinel = true;`);
   upgrade = true;
-  await evaluate(`navigator.serviceWorker.getRegistration().then(r => r.update())`);
-  ok(await waitFor(`!!document.querySelector('#update-button')`, 10000), 'update is offered before reload');
+  await evaluate(`window.__pwaPoll = true`);
+  ok(await waitFor(`!!document.querySelector('#update-button')`, 10000), 'scheduled poll automatically offers the deployed update');
+  await evaluate(`window.__pwaPoll = false`);
+  ok(await evaluate(`window.__reloadSentinel === true && document.querySelectorAll('#update-button').length === 1`), 'one update button and no automatic reload');
+  ok(await evaluate(`document.querySelector('#update-button').textContent === 'Обновить'`), 'concise Russian update label');
+  const requestsWithUpdate = await evaluate(`window.__pwaChecks`);
+  await evaluate(`window.__pwaClock += 60000; document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('online'));`);
+  await sleep(200);
+  ok(await evaluate(`window.__pwaChecks === ${requestsWithUpdate}`), 'waiting update prevents redundant checks');
+  for (const width of [320, 390, 1280]) {
+    await send('Emulation.setDeviceMetricsOverride', {width, height: 844, deviceScaleFactor: 1, mobile: width < 600});
+    ok(await evaluate(`(() => {
+      const b = document.querySelector('#update-button').getBoundingClientRect();
+      const back = document.querySelector('.back-fab').getBoundingClientRect();
+      return b.top >= 0 && b.top < 20 && b.right <= innerWidth && innerWidth - b.right < 25 && b.left >= 0 && b.bottom <= back.top;
+    })()`), 'update button stays at top right without covering back button at width ' + width);
+  }
   await evaluate(`document.querySelector('#update-button').click()`);
   ok(await waitFor(`document.querySelector('[data-field-id="eye"]')?.dataset.selected === '1' && !document.querySelector('#update-button')`, 10000), 'unfinished form survives applying update');
+  ok(await evaluate(`window.__pwaRelease === 'updated'`), 'new JavaScript release is applied');
+  ok(await evaluate(`JSON.stringify(Shkala.store.getHistory()) === ${JSON.stringify(history)}`), 'history and note survive update');
+  ok(await evaluate(`caches.keys().then(keys => keys.length === 1 && keys[0] === 'shkala-kom-glazgo-test-update')`), 'only the new offline cache remains');
+  await send('Network.emulateNetworkConditions', {offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0, connectionType: 'none'});
+  await send('Page.reload', {ignoreCache: true});
+  ok(await waitFor(`window.__pwaRelease === 'updated' && document.querySelector('[data-field-id="eye"]')?.dataset.selected === '1'`, 10000), 'updated release and draft load offline');
+  ok(await evaluate(`!document.querySelector('#update-button') && JSON.stringify(Shkala.store.getHistory()) === ${JSON.stringify(history)}`), 'offline reload keeps history without update button');
   ok(pageErrors.length === 0, 'no page errors: ' + pageErrors.join(' | '));
   console.log(`PWA offline test: ${checks} checks passed (${cached.n} cached assets).`);
 } catch (e) {

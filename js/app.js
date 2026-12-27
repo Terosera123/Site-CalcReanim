@@ -30,7 +30,7 @@
     algorithm: {"ru": "Версия расчёта", "en": "Calculation version", "de": "Berechnungsversion", "fr": "Version du calcul"},
     unknownVersion: {"ru": "неизвестна", "en": "unknown", "de": "unbekannt", "fr": "inconnue"},
     offlineReady: {"ru": "Готово к работе без интернета", "en": "Ready for offline use", "de": "Offline verfügbar", "fr": "Disponible hors connexion"},
-    updateReady: {"ru": "Доступно обновление — применить", "en": "Update available — apply", "de": "Update verfügbar — anwenden", "fr": "Mise à jour disponible — appliquer"},
+    updateReady: {"ru": "Обновить", "en": "Update", "de": "Aktualisieren", "fr": "Mettre à jour"},
 
     whatsNew: {ru: 'Что нового', en: "What's new", de: 'Neuigkeiten', fr: 'Nouveautés'},
     close: {ru: 'Закрыть', en: 'Close', de: 'Schließen', fr: 'Fermer'},
@@ -2288,14 +2288,25 @@
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').then(function (registration) {
         var updateRequested = false;
+        var checking = false;
+        var lastCheck = Date.now(); // Registration already checks on page load.
+        function checkForUpdate() {
+          if (document.visibilityState !== 'visible' || !navigator.onLine || checking || registration.waiting || registration.installing || Date.now() - lastCheck < 60000) return;
+          lastCheck = Date.now();
+          checking = true;
+          registration.update().catch(function () {}).finally(function () { checking = false; });
+        }
         function offerUpdate() {
           if (!registration.waiting) return;
           var button = document.getElementById('update-button');
-          if (!button) { button = document.createElement('button'); button.id = 'update-button'; button.className = 'btn btn-primary update-button'; document.body.appendChild(button); }
+          if (!button) { button = document.createElement('button'); button.type = 'button'; button.id = 'update-button'; button.className = 'btn btn-primary update-button'; document.body.appendChild(button); document.body.classList.add('has-update'); }
           button.textContent = x('updateReady');
           button.onclick = function () { saveDraft(); updateRequested = true; if (registration.waiting) registration.waiting.postMessage({type: 'APPLY_UPDATE'}); };
         }
         offerUpdate();
+        window.setInterval(checkForUpdate, 5 * 60 * 1000);
+        document.addEventListener('visibilitychange', checkForUpdate);
+        window.addEventListener('online', checkForUpdate);
         registration.addEventListener('updatefound', function () { var worker = registration.installing; if (worker) worker.addEventListener('statechange', function () { if (worker.state === 'installed') { if (navigator.serviceWorker.controller) offerUpdate(); else toast(x('offlineReady')); } }); });
         navigator.serviceWorker.addEventListener('controllerchange', function () { if (updateRequested) { saveDraft(); location.reload(); } });
       }).catch(function () {});
