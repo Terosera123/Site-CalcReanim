@@ -587,6 +587,47 @@ try {
     await shot('11-desktop-home');
   });
 
+  await step('BMI gradient follows calculated value and viewport', async () => {
+    await goHash('#/scale/bmi');
+    await waitFor(`!!document.querySelector('#f-bmi-age')`, 'BMI form');
+    for (const id of ['weight', 'height']) {
+      await click('[data-field-wrap="' + id + '"] [data-action="open-unit"]');
+      await click('[data-action="pick-unit"][data-index="0"]');
+    }
+    await setValue('#f-bmi-age', '40');
+    await setValue('#f-bmi-height', '200');
+    for (const bmi of [10, 15, 18.5, 25, 30, 35, 40, 50]) {
+      await setValue('#f-bmi-weight', String(bmi * 4));
+      await click('.btn-calculate');
+      for (const width of [320, 390, 1280]) {
+        await send('Emulation.setDeviceMetricsOverride', {width, height:900, deviceScaleFactor:1, mobile:width < 600});
+        const geometry = await evaluate(`(() => {
+          const track = document.querySelector('.bmi-scale-track');
+          const marker = document.querySelector('.bmi-scale-marker').getBoundingClientRect();
+          const box = track.getBoundingClientRect();
+          return {x:(marker.left + marker.right)/2-box.left, width:box.width,
+            gradient:getComputedStyle(track).backgroundImage};
+        })()`);
+        const expected = Math.max(7, Math.min(geometry.width - 7, (Math.max(15, Math.min(40, bmi))-15)/25*geometry.width));
+        ok(Math.abs(geometry.x-expected) < 1 && geometry.gradient.includes('linear-gradient'), 'BMI ' + bmi + ' pointer at width ' + width + ' ' + JSON.stringify(geometry) + ' expected ' + expected);
+      }
+    }
+    await setValue('#f-bmi-weight', '70');
+    ok((await count('.bmi-scale')) === 1, 'previous BMI scale remains with stale result');
+    await setValue('#f-bmi-age', '10');
+    await click('.btn-calculate');
+    ok((await count('.bmi-scale')) === 0, 'adult scale is hidden for a child');
+    await setValue('#f-bmi-age', '40');
+    await click('.btn-calculate');
+    ok((await count('.bmi-scale')) === 1, 'adult scale returns');
+    await click('[data-action=example]');
+    ok((await count('.bmi-scale')) === 1, 'example includes BMI scale');
+    await shot('bmi-gradient');
+    await click('[data-action=reset-scale]');
+    await click('[data-action=reset-scale]');
+    ok((await count('.bmi-scale')) === 0, 'reset removes previous scale');
+  });
+
   await step('BMI print is one clean page on desktop and mobile', async () => {
     await goHash('#/scale/bmi');
     await waitFor(`!!document.querySelector('#f-bmi-age')`, 'BMI form');

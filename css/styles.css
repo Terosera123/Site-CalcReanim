@@ -1731,3 +1731,14 @@ body.has-update { padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
   #print-report a, #print-report button { display:none !important; }
   @page { size:A4; margin:15mm; }
 }
+
+/* BMI uses the same 15–40 range and gradient stops as Android. */
+.bmi-scale { margin: 20px 10px 24px; }
+.bmi-scale figcaption { margin-bottom: 24px; font-weight: 600; }
+.bmi-scale-track { position: relative; height: 24px; border-radius: 12px;
+  background: linear-gradient(to right, #ffa500 0%, #4caf50 14%, #ffc107 40%, #f44336 60%, #9c27b0 80%, #9c27b0 100%); }
+.bmi-scale-marker { position: absolute; top: -22px; transform: translateX(-50%); color: var(--text); font-size: 18px; line-height: 22px; }
+.bmi-scale-ticks { position: relative; height: 24px; margin-top: 6px; font-size: 12px; }
+.bmi-scale-ticks span { position: absolute; transform: translateX(-50%); }
+.bmi-scale-ticks span:first-child { transform: none; }
+.bmi-scale-ticks span:last-child { transform: translateX(-100%); }

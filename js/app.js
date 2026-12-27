@@ -1033,6 +1033,21 @@
     return out;
   }
 
+  function bmiScaleHTML(scaleState) {
+    var data = scaleState.resultInputs;
+    if (scaleState.tag !== 'bmi' || !data || data.numbers.age < 18) return '';
+    var height = data.numbers.height / 100;
+    var bmi = data.numbers.weight / (height * height);
+    if (!isFinite(bmi)) return '';
+    var position = (Math.max(15, Math.min(40, bmi)) - 15) * 4;
+    return '<figure class="bmi-scale" aria-label="' + esc(S.r('bmi_scale_label')) + '">' +
+      '<figcaption>' + esc(S.r('bmi_scale_label')) + '</figcaption>' +
+      '<div class="bmi-scale-track"><span class="bmi-scale-marker" style="left:clamp(7px, ' + position + '%, calc(100% - 7px))" aria-hidden="true">▼</span></div>' +
+      '<div class="bmi-scale-ticks" aria-hidden="true">' + [15, 18.5, 25, 30, 35, 40].map(function (tick) {
+        return '<span style="left:' + ((tick - 15) * 4) + '%">' + tick + '</span>';
+      }).join('') + '</div></figure>';
+  }
+
   function resultHTML(scaleState) {
     var result = scaleState.result;
     var notice = scaleState.example ? '<p class="info-box">' + esc(x('example_mode')) + '</p>' : '';
@@ -1050,6 +1065,7 @@
     if (result.details && result.details.length) {
       html += '<div class="result-details">' + result.details.map(function (d) { return '<p>' + newline(d) + '</p>'; }).join('') + '</div>';
     }
+    html += bmiScaleHTML(scaleState);
     if (scaleState.stale) return notice + '<strong role="status">' + esc(x('result_old')) + '</strong>' + html;
     if (scaleState.example) {
       var selected = scaleState.fields.filter(function (field) {
