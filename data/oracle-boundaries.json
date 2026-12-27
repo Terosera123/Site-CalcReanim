@@ -1,0 +1,148 @@
+{
+  "news2": [
+    {
+      "rr": 20,
+      "temperature": 37,
+      "unit": 0,
+      "score": "Сумма баллов: 0 из 20",
+      "interpretation": "Риск: Низкий (0–4)"
+    },
+    {
+      "rr": 21,
+      "temperature": 37,
+      "unit": 0,
+      "score": "Сумма баллов: 2 из 20",
+      "interpretation": "Риск: Низкий (0–4)"
+    },
+    {
+      "rr": 24,
+      "temperature": 37,
+      "unit": 0,
+      "score": "Сумма баллов: 2 из 20",
+      "interpretation": "Риск: Низкий (0–4)"
+    },
+    {
+      "rr": 25,
+      "temperature": 37,
+      "unit": 0,
+      "score": "Сумма баллов: 3 из 20",
+      "interpretation": "Риск: Низкий/средний (3 по одному параметру)"
+    },
+    {
+      "rr": 8,
+      "temperature": 37,
+      "unit": 0,
+      "score": "Сумма баллов: 3 из 20",
+      "interpretation": "Риск: Низкий/средний (3 по одному параметру)"
+    },
+    {
+      "rr": 9,
+      "temperature": 37,
+      "unit": 0,
+      "score": "Сумма баллов: 1 из 20",
+      "interpretation": "Риск: Низкий (0–4)"
+    },
+    {
+      "rr": 11,
+      "temperature": 37,
+      "unit": 0,
+      "score": "Сумма баллов: 1 из 20",
+      "interpretation": "Риск: Низкий (0–4)"
+    },
+    {
+      "rr": 12,
+      "temperature": 37,
+      "unit": 0,
+      "score": "Сумма баллов: 0 из 20",
+      "interpretation": "Риск: Низкий (0–4)"
+    },
+    {
+      "rr": 16,
+      "temperature": 25,
+      "unit": 0,
+      "score": "Сумма баллов: 3 из 20",
+      "interpretation": "Риск: Низкий/средний (3 по одному параметру)"
+    },
+    {
+      "rr": 16,
+      "temperature": 45,
+      "unit": 0,
+      "score": "Сумма баллов: 2 из 20",
+      "interpretation": "Риск: Низкий (0–4)"
+    },
+    {
+      "rr": 16,
+      "temperature": 24.9,
+      "unit": 0,
+      "error": true
+    },
+    {
+      "rr": 16,
+      "temperature": 45.1,
+      "unit": 0,
+      "error": true
+    },
+    {
+      "rr": "",
+      "temperature": 37,
+      "unit": 0,
+      "error": true
+    },
+    {
+      "rr": 16,
+      "temperature": "",
+      "unit": 0,
+      "error": true
+    },
+    {
+      "rr": 16,
+      "temperature": 98.6,
+      "unit": 1,
+      "score": "Сумма баллов: 0 из 20",
+      "interpretation": "Риск: Низкий (0–4)"
+    },
+    {
+      "rr": 25,
+      "temperature": 98.6,
+      "unit": 1,
+      "score": "Сумма баллов: 3 из 20",
+      "interpretation": "Риск: Низкий/средний (3 по одному параметру)"
+    },
+    {
+      "rr": 16,
+      "temperature": 37,
+      "unit": 0,
+      "score": "Сумма баллов: 0 из 20",
+      "interpretation": "Риск: Низкий (0–4)"
+    }
+  ],
+  "rsbi": [
+    {
+      "rr": 20,
+      "vt": 50,
+      "score": "RSBI: 400,0",
+      "interpretation": "Высокий риск неудачи отлучения"
+    },
+    {
+      "rr": 20,
+      "vt": 49,
+      "error": true
+    },
+    {
+      "rr": 20,
+      "vt": 2001,
+      "error": true
+    },
+    {
+      "rr": 20,
+      "vt": "",
+      "error": true
+    },
+    {
+      "rr": 20,
+      "vt": 2000,
+      "score": "RSBI: 10,0",
+      "interpretation": "Благоприятный прогноз успешного отлучения"
+    }
+  ]
+}

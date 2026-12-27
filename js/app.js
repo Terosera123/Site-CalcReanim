@@ -20,6 +20,12 @@
   /* Strings that exist neither in the Android resources nor in the app's
    * phrase dictionary (web-only interface bits). */
   var EXTRA = {
+    example_load: {"ru": "Загрузить пример", "en": "Load example", "de": "Beispiel laden", "fr": "Charger un exemple"},
+    example_end: {"ru": "Сбросить пример", "en": "Exit example", "de": "Beispiel beenden", "fr": "Quitter l’exemple"},
+    example_mode: {"ru": "Учебный режим · Вымышленные данные · Без сохранения", "en": "Practice mode · Fictional data · Not saved", "de": "Übungsmodus · Fiktive Daten · Ohne Speicherung", "fr": "Mode pédagogique · Données fictives · Sans enregistrement"},
+    example_math: {"ru": "Разбор примера", "en": "Example calculation", "de": "Beispielrechnung", "fr": "Détail du calcul"},
+    result_old: {"ru": "Прежний результат · Нужен пересчёт", "en": "Previous result · Recalculation required", "de": "Vorheriges Ergebnis · Neuberechnung erforderlich", "fr": "Résultat précédent · Nouveau calcul requis"},
+    recalculate: {"ru": "Пересчитать", "en": "Recalculate", "de": "Neu berechnen", "fr": "Recalculer"},
     draftSaved: {"ru": "Черновик сохранён", "en": "Draft saved", "de": "Entwurf gespeichert", "fr": "Brouillon enregistré"},
     progress: {"ru": "Заполнено", "en": "Completed", "de": "Ausgefüllt", "fr": "Rempli"},
     nextMissing: {"ru": "К следующему пропуску", "en": "Next missing field", "de": "Nächstes fehlendes Feld", "fr": "Champ manquant suivant"},
@@ -804,7 +810,7 @@
     return value * u.factor + (u.offset || 0);
   }
 
-  function initScaleState(tag, historyId) {
+  function initScaleState(tag, historyId, example) {
     var def = scaleDefinition(tag);
     var fields = def.fields;
     var unitIndex = {};
@@ -816,10 +822,17 @@
       entry = Store.getHistory().find(function (e) { return e.id === historyId && e.tag === tag && Store.canReopen(e); }) || null;
     }
     var draft = null;
-    try { draft = JSON.parse(localStorage.getItem('shkala.draft.' + tag)); } catch (e) {}
+    if (!example) try { draft = JSON.parse(localStorage.getItem('shkala.draft.' + tag)); } catch (e) {}
     if (!entry && draft && draft.version === CALCULATION_VERSION && draft.unitIndex) fields.forEach(function (f) { var idx = draft.unitIndex[f.id]; if (f.units && Number.isInteger(idx) && idx >= 0 && idx < f.units.length) unitIndex[f.id] = idx; });
     var inputs = entry ? Store.normalizeInputs(entry.inputs) : draft && draft.version === CALCULATION_VERSION ? Store.normalizeInputs(draft.inputs) : null;
     var initial = {};
+    if (example) {
+      inputs = {choices: example.values, numbers: example.values};
+      // Use base units so the example does not depend on saved preferences.
+      fields.forEach(function (f) {
+        if (f.units) unitIndex[f.id] = Math.max(0, f.units.findIndex(function (u) { return u.factor === 1 && !u.offset; }));
+      });
+    }
     fields.forEach(function (f) {
       if (f.type === 'section' || f.type === 'info') return;
       var saved = inputs ? (f.type === 'number' ? inputs.numbers[f.id] : inputs.choices[f.id]) : undefined;
@@ -846,6 +859,7 @@
       fields: fields,
       unitIndex: unitIndex,
       initial: initial,
+      example: example,
       reopened: !!entry,
       originalEntry: entry,
       draft: !entry && draft && draft.version === CALCULATION_VERSION ? draft : null,
@@ -1021,6 +1035,8 @@
 
   function resultHTML(scaleState) {
     var result = scaleState.result;
+    var notice = scaleState.example ? '<p class="info-box">' + esc(x('example_mode')) + '</p>' : '';
+    if (!result && notice) return notice;
     if (!result) {
       return '<div class="result-placeholder" id="result-placeholder">' + esc(S.r('result_placeholder')) + '</div>' +
         '<div class="result-meta-row"><span class="autosave-state" id="autosave-state">' + esc(S.r('result_autosave_hint')) + '</span>' +
@@ -1033,6 +1049,15 @@
     if (result.recommendation) html += '<div class="result-recommendation rec-level-' + level + '">' + newline(result.recommendation) + '</div>';
     if (result.details && result.details.length) {
       html += '<div class="result-details">' + result.details.map(function (d) { return '<p>' + newline(d) + '</p>'; }).join('') + '</div>';
+    }
+    if (scaleState.stale) return notice + '<strong role="status">' + esc(x('result_old')) + '</strong>' + html;
+    if (scaleState.example) {
+      var selected = scaleState.fields.filter(function (field) {
+        return field.type === 'check' && scaleState.example.values[field.id];
+      }).map(function (field) { return esc(field.label); });
+      var math = scaleState.edited ? '' : '<p><strong>' + esc(x('example_math')) + '</strong><br>' +
+        (selected.length ? selected.join(' · ') + '<br>' : '') + esc(scaleState.example.math) + '</p>';
+      return notice + html + math;
     }
     var savedLabel = scaleState.savedAt ? S.r('result_saved_at', S.formatDate(scaleState.savedAt, false).split(' ')[1]) : S.r('result_autosave_hint');
     html += '<div class="result-meta-row"><span class="autosave-state' + (scaleState.savedAt ? ' is-saved' : '') + '" id="autosave-state">' +
@@ -1050,7 +1075,7 @@
     return html;
   }
 
-  function renderScalePage(parsed) {
+  function renderScalePage(parsed, example) {
     var raw = S.scaleByTag(parsed.tag);
     if (!raw) { renderNotFound(); return; }
     var def = scaleDefinition(parsed.tag);
@@ -1058,10 +1083,14 @@
       renderNotFound();
       return;
     }
-    var scaleState = initScaleState(parsed.tag, parsed.historyId);
+    var scaleState = initScaleState(parsed.tag, example ? null : parsed.historyId, example);
     state.scale = scaleState;
     var meta = def.meta;
     var body = '';
+    body += '<div class="form-tools">' +
+      (example ? '<strong>' + esc(x('example_mode')) + '</strong>' : '') +
+      '<button type="button" class="btn btn-tonal" data-action="example">' +
+      esc(x(example ? 'example_end' : 'example_load')) + '</button></div>';
     if (def.intro) body += '<div class="info-box intro-box tone-info">' + newline(def.intro) + '</div>';
     body += '<div class="form-tools"><span id="form-progress" role="status"></span><button type="button" class="text-btn" data-action="next-missing">' + esc(x('nextMissing')) + '</button><span id="draft-status"></span></div>';
     if (scaleState.originalEntry) body += '<details class="original-result"><summary>' + esc(S.formatDate(scaleState.originalEntry.time, true)) + ' · ' + esc(x('algorithm')) + ': ' + esc(scaleState.originalEntry.calculationVersion || x('unknownVersion')) + '</summary><p>' + newline(scaleState.originalEntry.body) + '</p></details>';
@@ -1071,7 +1100,7 @@
       '<button type="submit" class="btn btn-primary btn-calculate">' + esc(def.calculateLabel) + '</button>' +
       '</form>' +
       '<div id="result-region" class="result-region" aria-live="polite">' + resultHTML(scaleState) + '</div>' +
-      '<button type="button" class="btn btn-tonal btn-reset" data-action="reset-scale">' + esc(S.r('action_reset')) + '</button>' +
+      '<button type="button" class="btn btn-tonal btn-reset" data-action="reset-scale">' + esc(example ? x('example_end') : S.r('action_reset')) + '</button>' +
       sourceHTML(def) +
       '<div class="scale-support"><a class="support-pill" href="' + SUPPORT_URL + '" target="_blank" rel="noopener noreferrer">' +
       esc(S.r('support_project')) + '</a></div>';
@@ -1252,8 +1281,23 @@
     if (el) el.textContent = x('progress') + ': ' + Math.max(0, total - errors.length) + ' / ' + total;
   }
 
-  function saveDraft() {
+  function markPrevious() {
+    var scale = state.scale;
+    if (!scale || !scale.result || scale.stale) return;
+    scale.stale = true;
+    document.getElementById('result-region').innerHTML = resultHTML(scale);
+    document.querySelector('.btn-calculate').textContent = x('recalculate');
+    var report = document.getElementById('print-report');
+    if (report) report.remove();
+  }
+
+  function saveDraft(edited) {
     if (!document.getElementById('scale-form') || !state.scale) return;
+    if (edited) {
+      state.scale.edited = true;
+      markPrevious();
+    }
+    if (state.scale.example) { updateProgress(); return; }
     var data = collectValues(true);
     var cleanHash = '#/scale/' + encodeURIComponent(state.scale.tag);
     if (currentRouteHash().indexOf('?h=') >= 0) { history.replaceState({depth: navDepth}, '', cleanHash); renderedHash = cleanHash; }
@@ -1266,7 +1310,7 @@
   }
 
   function printReport() {
-    if (!state.scale || !state.scale.result) { toast(S.r('result_need_calc')); return; }
+    if (!state.scale || !state.scale.result || state.scale.stale || state.scale.example) { toast(S.r('result_need_calc')); return; }
     var old = document.getElementById('print-report'); if (old) old.remove();
     var report = document.createElement('article'); report.id = 'print-report';
     var data = state.scale.resultInputs;
@@ -1283,6 +1327,7 @@
     if (!state.scale) return;
     var checked = validateAndRead();
     if (checked.errors.length) {
+      markPrevious();
       showFormErrors(checked.errors);
       return;
     }
@@ -1300,12 +1345,13 @@
       }
       outcome = S.outcome(outcome);
     } catch (err) {
+      markPrevious();
       showFormErrors([{message: (err && err.message) ? err.message : x('errorGeneric')}]);
       return;
     }
     var body = S.outcomeBody(outcome);
     var inputs = {choices: checked.collected.choices, numbers: checked.collected.numbers};
-    var entry = Store.addHistory({
+    var entry = scaleState.example ? null : Store.addHistory({
       tag: scaleState.tag,
       calculationVersion: CALCULATION_VERSION,
       scale: def.meta.title,
@@ -1313,10 +1359,12 @@
       inputs: inputs,
       time: Date.now()
     });
+    scaleState.stale = false;
+    document.querySelector('.btn-calculate').textContent = def.calculateLabel;
     scaleState.result = outcome;
     scaleState.resultInputs = checked.collected;
     scaleState.resultUnitIndex = Object.assign({}, scaleState.unitIndex);
-    try { localStorage.removeItem("shkala.draft." + scaleState.tag); } catch (e) {}
+    if (!scaleState.example) try { localStorage.removeItem("shkala.draft." + scaleState.tag); } catch (e) {}
     scaleState.savedAt = entry ? entry.time : Date.now();
     scaleState.savedEntryId = entry ? entry.id : null;
     if (entry) {
@@ -1345,7 +1393,7 @@
   }
 
   function shareCurrentResult() {
-    if (!state.scale || !state.scale.result) {
+    if (!state.scale || !state.scale.result || state.scale.stale || state.scale.example) {
       toast(S.r('result_need_calc'));
       return;
     }
@@ -1356,6 +1404,13 @@
 
   function resetScale() {
     if (!state.scale) return;
+    if (state.scale.example) {
+      var previous = state.scale.previous;
+      state.scale = previous.scale;
+      root.replaceChildren(previous.page);
+      window.scrollTo(0, previous.scroll);
+      return;
+    }
     var tag = state.scale.tag;
     try { localStorage.removeItem('shkala.draft.' + tag); } catch (e) {}
     var cleanHash = '#/scale/' + encodeURIComponent(tag);
@@ -1365,7 +1420,6 @@
         renderedHash = cleanHash;
       } catch (e) { /* ignore */ }
     }
-    state.scale = initScaleState(tag, null);
     clearFormErrors();
     var prevScroll = window.scrollY;
     renderCurrent({keepScroll: true});
@@ -1392,7 +1446,7 @@
     }
     if (input) input.placeholder = newUnit.hint || '';
     scaleState.unitIndex[fieldId] = newIndex;
-    Store.setUnitIndex(field, scaleState.tag, newIndex);
+    if (!scaleState.example) Store.setUnitIndex(field, scaleState.tag, newIndex);
     var btn = wrap.querySelector('[data-action="open-unit"]');
     if (btn) {
       btn.innerHTML = esc(newUnit.label) + icon('ic_arrow_down');
@@ -1452,7 +1506,7 @@
     closeModal(true);
     clearFormErrors();
     updateConditionalFields();
-    saveDraft();
+    saveDraft(true);
   }
 
   function pickUnit(index) {
@@ -1461,7 +1515,7 @@
     closeModal(true);
     updateUnitUI(fieldId, index);
     updateConditionalFields();
-    saveDraft();
+    saveDraft(true);
   }
 
   function cssEscape(value) {
@@ -1921,6 +1975,7 @@
   function renderCurrent(opts) {
     opts = opts || {};
     if (renderedHash !== null && !opts.keepScroll) scrollMemory[renderedHash] = window.scrollY;
+    document.getElementById('print-report')?.remove();
     var hash = currentRouteHash();
     var parsed = parseRoute();
     document.documentElement.lang = S.lang;
@@ -2062,6 +2117,18 @@
           else closeModal(true);
           break;
         case 'share-result': shareCurrentResult(); break;
+        case 'example':
+          if (state.scale.example) resetScale();
+          else {
+            document.getElementById('print-report')?.remove();
+            // Retain the live form, including incomplete text and any previous result.
+            var previous = {scale: state.scale, page: root.firstElementChild, scroll: window.scrollY};
+            renderScalePage(parseRoute(), S.examples[state.scale.tag]);
+            state.scale.previous = previous;
+            updateConditionalFields();
+            calculateScale();
+          }
+          break;
         case 'reset-scale': resetScale(); break;
         case 'changelog': openChangelog(); break;
         case 'dismiss-app-promo': dismissAppPromo(); break;
@@ -2158,7 +2225,7 @@
     if (t.matches && t.matches('[data-field-id]')) {
       clearFormErrors();
       updateConditionalFields();
-    saveDraft();
+      saveDraft(true);
       return;
     }
     if (t.id === 'import-file') {
@@ -2196,7 +2263,7 @@
       return;
     }
     if (t.matches && t.matches('[data-field-type="number"]')) {
-      saveDraft();
+      saveDraft(true);
       clearFormErrors();
     }
   });

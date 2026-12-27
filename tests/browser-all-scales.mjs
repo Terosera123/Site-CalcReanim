@@ -16,6 +16,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site-meta.json'), 'utf8'));
+const scores = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'oracle-examples.json'), 'utf8'));
+const boundaries = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'oracle-boundaries.json'), 'utf8'));
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const DEBUG_PORT = 9334;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -178,6 +180,72 @@ try {
       continue;
     }
     row.status = 'RENDER_OK';
+
+    const demo = await evaluate(`(() => {
+      const storage = JSON.stringify(localStorage);
+      document.querySelector('[data-action=example]').click();
+      const result = document.querySelector('.result-score')?.textContent;
+      const error = document.getElementById('form-error').textContent;
+      const math = document.getElementById('result-region').textContent.includes(Shkala.examples['${scale.tag}'].math);
+      document.querySelector('[data-action=reset-scale]').click();
+      return {result, error, math, preserved: storage === JSON.stringify(localStorage)};
+    })()`);
+    if (demo.result !== scores[scale.tag] || !demo.math || !demo.preserved || errors.length) {
+      console.error('Example failed', scale.tag, demo, errors);
+      hardFailures++;
+    }
+
+    if (boundaries[scale.tag]) {
+      const count = await evaluate(`(() => {
+        const tag = '${scale.tag}';
+        const rows = ${JSON.stringify(boundaries[scale.tag])};
+        const find = selector => document.querySelector(selector);
+        function set(id, value) {
+          const field = document.getElementById('f-' + tag + '-' + id);
+          field.value = value;
+          field.dispatchEvent(new Event('input', {bubbles:true}));
+        }
+        if (tag === 'news2') {
+          set('spo2', 97); set('hr', 80); set('sbp', 120);
+          find('input[type=radio]').click();
+        }
+        let unit = 0;
+        for (const [i, row] of rows.entries()) {
+          if (tag === 'news2' && unit !== row.unit) {
+            find('[data-action=open-unit]').click();
+            find('[data-action=pick-unit][data-index="' + row.unit + '"]').click();
+            unit = row.unit;
+          }
+          set('rr', row.rr);
+          if (tag === 'news2') set('temperature', row.temperature);
+          else set('vt', row.vt);
+          const stale = () => find('.btn-calculate').textContent === 'Пересчитать' &&
+              !find('[data-action=share-result]') && !find('[data-action=print-report]');
+          if (i && !stale()) throw Error(tag + ' stale ' + i);
+          find('.btn-calculate').click();
+          if (row.error) {
+            if (find('#form-error').hidden || !stale()) throw Error(tag + ' validation ' + i);
+          } else if (find('.result-score')?.textContent !== row.score ||
+              find('.result-interpretation')?.textContent !== row.interpretation || stale()) {
+            throw Error(tag + ' ' + i + ' ' + find('#result-region').textContent);
+          }
+        }
+        const oldScore = find('.result-score').textContent;
+        set('rr', '');
+        const draft = JSON.stringify(localStorage);
+        find('[data-action=example]').click();
+        set('rr', '18');
+        find('.btn-calculate').click();
+        find('[data-action=reset-scale]').click();
+        if (draft !== JSON.stringify(localStorage) || find('.result-score').textContent !== oldScore ||
+            find('[data-field-id=rr]').value !== '' || find('[data-action=print-report]')) {
+          throw Error(tag + ' example changed the draft');
+        }
+        find('[data-action=reset-scale]').click();
+        return rows.length;
+      })()`);
+      console.log(scale.tag, count, 'boundary cases');
+    }
 
     // Attempt calculation for all scales.
     try {
