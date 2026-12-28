@@ -58,7 +58,14 @@
     appPromoTitle: {ru: 'Полная версия приложения', en: 'Full app', de: 'Vollständige App', fr: 'Version complète de l’application'},
     appPromoRuStore: {ru: 'Скачать приложение в RuStore', en: 'Download the app on RuStore', de: 'App bei RuStore herunterladen', fr: 'Télécharger l’application sur RuStore'},
     appPromoSoon: {ru: 'скоро', en: 'soon', de: 'bald', fr: 'bientôt'},
-    appPromoDismiss: {ru: 'Закрыть уведомление о приложении', en: 'Dismiss app download notice', de: 'Hinweis zur App schließen', fr: 'Fermer l’annonce de l’application'}
+    appPromoDismiss: {ru: 'Закрыть', en: 'Close', de: 'Schließen', fr: 'Fermer'},
+    shortcutTitle: {ru: 'Калькулятор на экране «Домой»', en: 'Calculator on your Home Screen', de: 'Rechner auf dem Home-Bildschirm', fr: 'Calculateur sur l’écran d’accueil'},
+    shortcutSafari: {ru: 'Откройте эту страницу в Safari.', en: 'Open this page in Safari.', de: 'Öffne diese Seite in Safari.', fr: 'Ouvrez cette page dans Safari.'},
+    shortcutShare: {ru: 'Нажмите «Поделиться» на панели Safari.', en: 'Tap Share in the Safari toolbar.', de: 'Tippe in der Safari-Leiste auf „Teilen“.', fr: 'Touchez Partager dans la barre de Safari.'},
+    shortcutMenu: {ru: 'В Safari нажмите «Поделиться». Если кнопки нет, откройте меню ⋯ рядом с адресом.', en: 'Tap Share in Safari. If hidden, open the ⋯ menu by the address bar.', de: 'Tippe in Safari auf „Teilen“. Öffne bei Bedarf das Menü ⋯ neben der Adresse.', fr: 'Dans Safari, touchez Partager. Si le bouton est masqué, ouvrez le menu ⋯ près de l’adresse.'},
+    shortcutHome: {ru: 'Прокрутите список и выберите «На экран „Домой“».', en: 'Scroll down and tap Add to Home Screen.', de: 'Scrolle nach unten und tippe auf „Zum Home-Bildschirm“.', fr: 'Faites défiler la liste et touchez Sur l’écran d’accueil.'},
+    shortcutWebApp: {ru: 'Включите «Открыть как веб-приложение».', en: 'Turn on Open as Web App.', de: 'Aktiviere „Als Web-App öffnen“.', fr: 'Activez Ouvrir comme app web.'},
+    shortcutAdd: {ru: 'Нажмите «Добавить».', en: 'Tap Add.', de: 'Tippe auf „Hinzufügen“.', fr: 'Touchez Ajouter.'}
   };
 
   function x(key) {
@@ -105,6 +112,9 @@
   var appPromoShown = false;
   var appPromoTimer = null;
   var APP_PROMO_SEEN = 'shkala.appPromo.seen';
+  var isIPhone = /iPhone/i.test(navigator.userAgent);
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var standalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
 
   /* ------------------------------------------------------------------ */
   /* Small rendering helpers                                            */
@@ -465,6 +475,8 @@
 
   function footerHTML() {
     return '<footer class="site-footer">' +
+      (!standalone && (isIPhone || isAndroid) ? '<button type="button" class="btn btn-tonal" data-action="show-app-promo">' +
+        esc(x(isIPhone ? 'shortcutTitle' : 'appPromoRuStore')) + '</button>' : '') +
       '<a class="support-pill" href="' + SUPPORT_URL + '" target="_blank" rel="noopener noreferrer">' +
       esc(S.r('support_project')) + '</a>' +
       '<div class="footer-links"><a href="#/terms">' + esc(S.r('ui_terms_of_use')) + '</a><span aria-hidden="true">·</span>' +
@@ -475,20 +487,36 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Full-app download notice                                           */
+  /* Home Screen guide and app download                                 */
   /* ------------------------------------------------------------------ */
 
+  function shortcutHTML() {
+    // Safari 26+ can still report iPhone OS 18.6 in the user agent.
+    var safari = navigator.userAgent.match(/Version\/(\d+).*Safari\//);
+    var version = safari ? Number(safari[1]) : 0;
+    var steps = [];
+    if (!safari) steps.push('shortcutSafari');
+    steps.push(version && version < 26 ? 'shortcutShare' : 'shortcutMenu', 'shortcutHome');
+    if (version >= 26) steps.push('shortcutWebApp');
+    steps.push('shortcutAdd');
+    return '<ol class="shortcut-steps">' + steps.map(function (key) {
+      return '<li>' + esc(x(key)) + '</li>';
+    }).join('') + '</ol>';
+  }
+
   function appPromoHTML() {
-    return '<aside class="app-promo" aria-labelledby="app-promo-title">' +
+    var header = '<aside class="app-promo" aria-labelledby="app-promo-title">' +
       '<div class="app-promo-head">' +
       '<img class="app-promo-icon" src="assets/icon-192.png" alt="" width="38" height="38">' +
-      '<h2 class="app-promo-title" id="app-promo-title">' + esc(x('appPromoTitle')) + '</h2>' +
+      '<h2 class="app-promo-title" id="app-promo-title">' + esc(x(isIPhone ? 'shortcutTitle' : 'appPromoTitle')) + '</h2>' +
       '<button type="button" class="icon-btn app-promo-close" data-action="dismiss-app-promo" aria-label="' +
-      esc(x('appPromoDismiss')) + '">' + icon('ic_close') + '</button></div>' +
-      '<div class="app-promo-stores">' +
-      '<a class="app-promo-store app-promo-store--live" href="' + RUSTORE_URL +
+      esc(x('appPromoDismiss')) + '">' + icon('ic_close') + '</button></div>';
+    if (isIPhone) return header + shortcutHTML() + '</aside>';
+    var download = '<a class="app-promo-store app-promo-store--live" href="' + RUSTORE_URL +
       '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x('appPromoRuStore')) + '">' +
-      DOWNLOAD_ICON + '<span>RuStore</span></a>' +
+      DOWNLOAD_ICON + '<span>' + (isAndroid ? esc(x('appPromoRuStore')) : 'RuStore') + '</span></a>';
+    if (isAndroid) return header + download + '</aside>';
+    return header + '<div class="app-promo-stores">' + download +
       '<button type="button" class="app-promo-store" disabled><span>Google Play</span> ' +
       '<span class="app-promo-soon">' + esc(x('appPromoSoon')) + '</span></button>' +
       '<button type="button" class="app-promo-store" disabled><span>App Store</span> ' +
@@ -497,21 +525,25 @@
   }
 
   function scheduleAppPromo() {
-    if (!promoRoot || appPromoShown || appPromoTimer || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
+    if (standalone || !promoRoot || appPromoShown || appPromoTimer || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
     try {
       if (sessionStorage.getItem(APP_PROMO_SEEN) === '1') return;
     } catch (e) { /* storage may be unavailable */ }
     appPromoTimer = setTimeout(function () {
       appPromoTimer = null;
       if (appPromoShown || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
-      appPromoShown = true;
-      try { sessionStorage.setItem(APP_PROMO_SEEN, '1'); } catch (e) { /* show once per page load */ }
-      promoRoot.innerHTML = appPromoHTML();
-      requestAnimationFrame(function () {
-        var promo = promoRoot.querySelector('.app-promo');
-        if (promo) promo.classList.add('show');
-      });
+      showAppPromo();
     }, 900);
+  }
+
+  function showAppPromo() {
+    appPromoShown = true;
+    try { sessionStorage.setItem(APP_PROMO_SEEN, '1'); } catch (e) { /* show once per page load */ }
+    promoRoot.innerHTML = appPromoHTML();
+    requestAnimationFrame(function () {
+      var promo = promoRoot.querySelector('.app-promo');
+      if (promo) promo.classList.add('show');
+    });
   }
 
   function dismissAppPromo() {
@@ -2147,6 +2179,7 @@
           break;
         case 'reset-scale': resetScale(); break;
         case 'changelog': openChangelog(); break;
+        case 'show-app-promo': showAppPromo(); break;
         case 'dismiss-app-promo': dismissAppPromo(); break;
         case 'export': openExportModal(); break;
         case 'import': {

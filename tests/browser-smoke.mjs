@@ -11,7 +11,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SHOTS = path.join(ROOT, 'tests', 'screenshots');
+const SHOTS = process.env.SMOKE_SHOTS || path.join(ROOT, 'tests', 'screenshots');
 fs.mkdirSync(SHOTS, {recursive: true});
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const DEBUG_PORT = 9333;
@@ -229,6 +229,36 @@ try {
     await click('[data-action="dismiss-app-promo"]');
     ok((await count('.app-promo')) === 0, 'app notice closes');
     ok((await evaluate(`sessionStorage.getItem('shkala.appPromo.seen')`)) === '1', 'app notice is remembered for the session');
+  });
+
+  await step('mobile install instructions', async () => {
+    const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 ';
+    async function reloadAs(userAgent) {
+      await send('Network.setUserAgentOverride', {userAgent});
+      await evaluate("sessionStorage.removeItem('shkala.appPromo.seen')");
+      await send('Page.reload');
+      await waitFor("!!document.querySelector('.app-promo.show')", userAgent);
+    }
+    for (const version of [18, 26, 27]) {
+      await reloadAs(iphone + 'Version/' + version + '.0 Mobile/15E148 Safari/604.1');
+      const guide = await textOf('.shortcut-steps');
+      ok(guide.includes('Add to Home Screen') && !await count('.app-promo-store'), 'iPhone guide');
+      ok(guide.includes('Open as Web App') === (version >= 26), 'Safari ' + version);
+      ok(guide.includes('⋯') === (version >= 26), 'Safari toolbar ' + version);
+      await click('[data-action="dismiss-app-promo"]');
+      await click('[data-action="show-app-promo"]');
+      ok(await count('.shortcut-steps') === 1, 'reopen guide');
+      await click('[data-action="dismiss-app-promo"]');
+    }
+    await reloadAs(iphone + 'CriOS/140.0 Mobile/15E148 Safari/604.1');
+    ok((await textOf('.shortcut-steps')).startsWith('Open this page in Safari'), 'other iPhone browser');
+    await click('[data-action="dismiss-app-promo"]');
+    await reloadAs('Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile Safari/537.36');
+    ok(await count('.app-promo-store') === 1 && await count('.app-promo a[href*="rustore.ru"]') === 1 &&
+      !await count('.shortcut-steps'), 'Android offers only RuStore');
+    await click('[data-action="dismiss-app-promo"]');
+    await send('Network.setUserAgentOverride', {userAgent: ''});
+    await evaluate('window.scrollTo(0, 0)');
   });
 
   await step('language switch in settings reloads and keeps settings page', async () => {
