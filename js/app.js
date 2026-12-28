@@ -512,14 +512,14 @@
     steps.push(version && version < 26 ? 'shortcutShare' : 'shortcutMenu', 'shortcutHome');
     if (version >= 26) steps.push('shortcutWebApp');
     steps.push('shortcutAdd');
-    return '<ol class="shortcut-steps">' + steps.map(function (key) {
+    return '<ol class="shortcut-steps" tabindex="0" aria-label="' + esc(x('shortcutTitle')) + '">' + steps.map(function (key) {
       return '<li>' + esc(x(key)) + '</li>';
     }).join('') + '</ol><button type="button" class="text-btn" data-action="shortcut-added">' +
       esc(x('shortcutDone')) + '</button>';
   }
 
   function appPromoHTML() {
-    var header = '<aside class="app-promo" aria-labelledby="app-promo-title">' +
+    var header = '<aside class="app-promo' + (isIOS ? ' app-promo--shortcut' : '') + '" aria-labelledby="app-promo-title">' +
       '<div class="app-promo-head">' +
       '<img class="app-promo-icon" src="assets/icon-192.png" alt="" width="38" height="38">' +
       '<h2 class="app-promo-title" id="app-promo-title">' + esc(x(isIOS ? 'shortcutTitle' : 'appPromoTitle')) + '</h2>' +

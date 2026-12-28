@@ -1564,6 +1564,24 @@ body.modal-open { overflow: hidden; }
   pointer-events: none;
 }
 .app-promo.show { opacity: 1; transform: none; pointer-events: auto; }
+.app-promo--shortcut {
+  display: flex;
+  flex-direction: column;
+  max-height: min(188px, 28vh);
+  max-height: min(188px, 28dvh);
+  overflow: hidden;
+}
+.app-promo--shortcut .app-promo-head,
+.app-promo--shortcut > .text-btn { flex-shrink: 0; }
+.app-promo--shortcut .app-promo-icon { width: 30px; height: 30px; flex-basis: 30px; }
+.app-promo--shortcut .shortcut-steps {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+.app-promo--shortcut .shortcut-steps li { padding: 3px 0; font-size: 13px; }
 .shortcut-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .shortcut-steps li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; font-size: 15px; line-height: 1.4; }
 .shortcut-steps li::before {

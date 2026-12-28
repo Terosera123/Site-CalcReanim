@@ -243,6 +243,11 @@ try {
       ok(guide.includes('Add to Home Screen') && !await count('.app-promo-store'), 'iPhone guide');
       ok(guide.includes('Open as Web App') === (version >= 26), 'Safari ' + version);
       ok(guide.includes('⋯') === (version >= 26), 'Safari toolbar ' + version);
+      ok(await evaluate(`document.querySelector('.app-promo').getBoundingClientRect().height <= Math.min(188, innerHeight * .28) + 1`), 'install guide stays compact');
+      ok(await evaluate(`getComputedStyle(document.querySelector('.shortcut-steps')).overflowY === 'auto'`), 'guide steps scroll within the card');
+      await evaluate(`document.querySelector('.shortcut-steps').scrollTop = 10000`);
+      ok(await evaluate(`document.querySelector('.app-promo-close').getBoundingClientRect().top >= document.querySelector('.app-promo').getBoundingClientRect().top`), 'close stays visible after scrolling the steps');
+      if (version === 26) await shot('ios-compact-install-guide');
       await click('[data-action="dismiss-app-promo"]');
       await click('[data-action="show-app-promo"]');
       ok(await count('.shortcut-steps') === 1, 'reopen guide');
