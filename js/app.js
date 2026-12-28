@@ -60,6 +60,8 @@
     appPromoSoon: {ru: 'скоро', en: 'soon', de: 'bald', fr: 'bientôt'},
     appPromoDismiss: {ru: 'Закрыть', en: 'Close', de: 'Schließen', fr: 'Fermer'},
     shortcutTitle: {ru: 'Калькулятор на экране «Домой»', en: 'Calculator on your Home Screen', de: 'Rechner auf dem Home-Bildschirm', fr: 'Calculateur sur l’écran d’accueil'},
+    shortcutButton: {ru: 'Добавить на экран «Домой»', en: 'Add to Home Screen', de: 'Zum Home-Bildschirm', fr: 'Ajouter à l’écran d’accueil'},
+    shortcutDone: {ru: 'Ярлык уже добавлен — скрыть кнопку', en: 'Already added — hide button', de: 'Bereits hinzugefügt – Taste ausblenden', fr: 'Déjà ajouté – masquer le bouton'},
     shortcutSafari: {ru: 'Откройте эту страницу в Safari.', en: 'Open this page in Safari.', de: 'Öffne diese Seite in Safari.', fr: 'Ouvrez cette page dans Safari.'},
     shortcutShare: {ru: 'Нажмите «Поделиться» на панели Safari.', en: 'Tap Share in the Safari toolbar.', de: 'Tippe in der Safari-Leiste auf „Teilen“.', fr: 'Touchez Partager dans la barre de Safari.'},
     shortcutMenu: {ru: 'В Safari нажмите «Поделиться». Если кнопки нет, откройте меню ⋯ рядом с адресом.', en: 'Tap Share in Safari. If hidden, open the ⋯ menu by the address bar.', de: 'Tippe in Safari auf „Teilen“. Öffne bei Bedarf das Menü ⋯ neben der Adresse.', fr: 'Dans Safari, touchez Partager. Si le bouton est masqué, ouvrez le menu ⋯ près de l’adresse.'},
@@ -112,6 +114,7 @@
   var appPromoShown = false;
   var appPromoTimer = null;
   var APP_PROMO_SEEN = 'shkala.appPromo.seen';
+  var SHORTCUT_ADDED = 'shkala.shortcutAdded';
   var isIPhone = /iPhone/i.test(navigator.userAgent);
   var isAndroid = /Android/i.test(navigator.userAgent);
   var standalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
@@ -475,8 +478,6 @@
 
   function footerHTML() {
     return '<footer class="site-footer">' +
-      (!standalone && (isIPhone || isAndroid) ? '<button type="button" class="btn btn-tonal" data-action="show-app-promo">' +
-        esc(x(isIPhone ? 'shortcutTitle' : 'appPromoRuStore')) + '</button>' : '') +
       '<a class="support-pill" href="' + SUPPORT_URL + '" target="_blank" rel="noopener noreferrer">' +
       esc(S.r('support_project')) + '</a>' +
       '<div class="footer-links"><a href="#/terms">' + esc(S.r('ui_terms_of_use')) + '</a><span aria-hidden="true">·</span>' +
@@ -490,6 +491,17 @@
   /* Home Screen guide and app download                                 */
   /* ------------------------------------------------------------------ */
 
+  function installButtonHTML() {
+    if (standalone) return '';
+    if (isAndroid) return '<a class="hero-install" href="' + RUSTORE_URL + '" target="_blank" rel="noopener noreferrer">' +
+      DOWNLOAD_ICON + esc(x('appPromoRuStore')) + '</a>';
+    if (!isIPhone) return '';
+    // Safari tabs cannot inspect the user's Home Screen.
+    try { if (localStorage.getItem(SHORTCUT_ADDED)) return ''; } catch (e) { /* storage unavailable */ }
+    return '<button type="button" class="hero-install" data-action="show-app-promo">' +
+      '<span aria-hidden="true">＋</span>' + esc(x('shortcutButton')) + '</button>';
+  }
+
   function shortcutHTML() {
     // Safari 26+ can still report iPhone OS 18.6 in the user agent.
     var safari = navigator.userAgent.match(/Version\/(\d+).*Safari\//);
@@ -501,7 +513,8 @@
     steps.push('shortcutAdd');
     return '<ol class="shortcut-steps">' + steps.map(function (key) {
       return '<li>' + esc(x(key)) + '</li>';
-    }).join('') + '</ol>';
+    }).join('') + '</ol><button type="button" class="text-btn" data-action="shortcut-added">' +
+      esc(x('shortcutDone')) + '</button>';
   }
 
   function appPromoHTML() {
@@ -525,7 +538,7 @@
   }
 
   function scheduleAppPromo() {
-    if (standalone || !promoRoot || appPromoShown || appPromoTimer || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
+    if (isIPhone || standalone || !promoRoot || appPromoShown || appPromoTimer || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
     try {
       if (sessionStorage.getItem(APP_PROMO_SEEN) === '1') return;
     } catch (e) { /* storage may be unavailable */ }
@@ -601,6 +614,7 @@
     var total = (S.meta.scales || []).length;
     var html = '<main class="page home-page" id="main-content">' +
       '<section class="hero-card home-hero" ' + heroStyle('icu') + '>' +
+      installButtonHTML() +
       '<div class="hero-top"><div class="hero-copy"><h1 class="home-title"><span>' + esc(S.tr('Калькулятор')) +
       '</span><span>' + esc(S.tr('Реаниматолога')) + '</span></h1>' +
       '<p class="hero-count">' + esc(S.rp('scale_count_menu', total)) + '</p></div>' +
@@ -2180,6 +2194,12 @@
         case 'reset-scale': resetScale(); break;
         case 'changelog': openChangelog(); break;
         case 'show-app-promo': showAppPromo(); break;
+        case 'shortcut-added':
+          try { localStorage.setItem(SHORTCUT_ADDED, '1'); } catch (e) { /* storage unavailable */ }
+          dismissAppPromo();
+          var installButton = root.querySelector('.hero-install');
+          if (installButton) installButton.remove();
+          break;
         case 'dismiss-app-promo': dismissAppPromo(); break;
         case 'export': openExportModal(); break;
         case 'import': {

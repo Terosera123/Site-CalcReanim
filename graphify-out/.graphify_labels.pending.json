@@ -28,12 +28,12 @@
   "26": "core.js",
   "27": "Калькулятор Реаниматолога — веб-версия",
   "28": "test-registration.cjs",
-  "29": "fieldHTML",
+  "29": "app.js",
   "30": "modalCloseButton",
   "31": "test-policies.cjs",
   "32": "scale-data-a.js",
   "33": "scale-data-d.js",
-  "34": "newline",
+  "34": "x",
   "35": "JSONException",
   "36": "AGENTS.md",
   "37": "scale-data-c.js",
@@ -47,6 +47,7 @@
   "45": "scale-data-b.js",
   "46": "web-policies.js",
   "47": "dump-java.ps1",
-  "48": "audit-i18n.cjs",
-  "49": "ref_path"
+  "48": "examples.js",
+  "49": "ref_path",
+  "50": "audit-i18n.cjs"
 }

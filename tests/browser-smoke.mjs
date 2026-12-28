@@ -233,10 +233,20 @@ try {
 
   await step('mobile install instructions', async () => {
     const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 ';
-    async function reloadAs(userAgent) {
+    async function reloadAs(userAgent, hidden = false) {
       await send('Network.setUserAgentOverride', {userAgent});
-      await evaluate("sessionStorage.removeItem('shkala.appPromo.seen')");
+      await evaluate("sessionStorage.removeItem('shkala.appPromo.seen'); window.oldPage = true");
       await send('Page.reload');
+      await waitFor("!window.oldPage && !!document.querySelector('.home-hero')", userAgent);
+      if (userAgent.includes('iPhone')) {
+        await sleep(1100);
+        ok(!await count('.app-promo'), 'no automatic iPhone notice');
+        if (hidden) {
+          ok(!await count('.hero-install'), 'hide install button');
+          return;
+        }
+        await click('.home-hero [data-action="show-app-promo"]');
+      }
       await waitFor("!!document.querySelector('.app-promo.show')", userAgent);
     }
     for (const version of [18, 26, 27]) {
@@ -252,8 +262,16 @@ try {
     }
     await reloadAs(iphone + 'CriOS/140.0 Mobile/15E148 Safari/604.1');
     ok((await textOf('.shortcut-steps')).startsWith('Open this page in Safari'), 'other iPhone browser');
-    await click('[data-action="dismiss-app-promo"]');
+    await click('[data-action="shortcut-added"]');
+    await reloadAs(iphone, true);
+    await evaluate("localStorage.removeItem('shkala.shortcutAdded')");
+    const script = await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: "Object.defineProperty(navigator, 'standalone', {value: true})"
+    });
+    await reloadAs(iphone, true);
+    await send('Page.removeScriptToEvaluateOnNewDocument', {identifier: script.identifier});
     await reloadAs('Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile Safari/537.36');
+    ok(await count('.home-hero a.hero-install[href*="rustore.ru"]') === 1, 'Android header download');
     ok(await count('.app-promo-store') === 1 && await count('.app-promo a[href*="rustore.ru"]') === 1 &&
       !await count('.shortcut-steps'), 'Android offers only RuStore');
     await click('[data-action="dismiss-app-promo"]');
