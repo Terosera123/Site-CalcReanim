@@ -235,12 +235,13 @@ try {
     const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 ';
     async function reloadAs(userAgent, hidden = false) {
       await send('Network.setUserAgentOverride', {userAgent});
-      await evaluate("sessionStorage.removeItem('shkala.appPromo.seen'); window.oldPage = true");
+      await evaluate("sessionStorage.removeItem('shkala.shortcut.seen'); window.oldPage = true");
+      if (userAgent.includes('Android')) await evaluate("sessionStorage.removeItem('shkala.appPromo.seen')");
       await send('Page.reload');
       await waitFor("!window.oldPage && !!document.querySelector('.home-hero')", userAgent);
-      if (userAgent.includes('iPhone')) {
+      if (hidden || userAgent.includes('CriOS')) {
         await sleep(1100);
-        ok(!await count('.app-promo'), 'no automatic iPhone notice');
+        ok(!await count('.app-promo'), 'no automatic notice outside Safari or after installation');
         if (hidden) {
           ok(!await count('.hero-install'), 'hide install button');
           return;
@@ -260,15 +261,21 @@ try {
       ok(await count('.shortcut-steps') === 1, 'reopen guide');
       await click('[data-action="dismiss-app-promo"]');
     }
+    await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
+    await reloadAs('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15');
+    ok(await count('.shortcut-steps') === 1 && !await count('.app-promo-store'), 'desktop site on touch Safari');
+    await click('[data-action="dismiss-app-promo"]');
+    await send('Emulation.setTouchEmulationEnabled', {enabled: false});
     await reloadAs(iphone + 'CriOS/140.0 Mobile/15E148 Safari/604.1');
     ok((await textOf('.shortcut-steps')).startsWith('Open this page in Safari'), 'other iPhone browser');
     await click('[data-action="shortcut-added"]');
-    await reloadAs(iphone, true);
+    const safari = iphone + 'Version/26.0 Mobile/15E148 Safari/604.1';
+    await reloadAs(safari, true);
     await evaluate("localStorage.removeItem('shkala.shortcutAdded')");
     const script = await send('Page.addScriptToEvaluateOnNewDocument', {
       source: "Object.defineProperty(navigator, 'standalone', {value: true})"
     });
-    await reloadAs(iphone, true);
+    await reloadAs(safari, true);
     await send('Page.removeScriptToEvaluateOnNewDocument', {identifier: script.identifier});
     await reloadAs('Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile Safari/537.36');
     ok(await count('.home-hero a.hero-install[href*="rustore.ru"]') === 1, 'Android header download');

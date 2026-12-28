@@ -113,10 +113,14 @@
   var promoRoot = document.getElementById('app-promo-root');
   var appPromoShown = false;
   var appPromoTimer = null;
-  var APP_PROMO_SEEN = 'shkala.appPromo.seen';
   var SHORTCUT_ADDED = 'shkala.shortcutAdded';
-  var isIPhone = /iPhone/i.test(navigator.userAgent);
-  var isAndroid = /Android/i.test(navigator.userAgent);
+  // Safari can present a Macintosh user agent when requesting a desktop site.
+  var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent + ' ' + navigator.platform) ||
+    (navigator.maxTouchPoints > 0 && /Macintosh|MacIntel/i.test(navigator.userAgent + ' ' + navigator.platform)) ||
+    typeof navigator.standalone === 'boolean';
+  var isAndroid = !isIOS && /Android/i.test(navigator.userAgent);
+  var APP_PROMO_SEEN = isIOS ? 'shkala.shortcut.seen' : 'shkala.appPromo.seen';
+  var safariVersion = navigator.userAgent.match(/Version\/(\d+).*Safari\//);
   var standalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
 
   /* ------------------------------------------------------------------ */
@@ -491,23 +495,24 @@
   /* Home Screen guide and app download                                 */
   /* ------------------------------------------------------------------ */
 
+  function shortcutAdded() {
+    try { return localStorage.getItem(SHORTCUT_ADDED) === '1'; } catch (e) { return false; }
+  }
+
   function installButtonHTML() {
     if (standalone) return '';
     if (isAndroid) return '<a class="hero-install" href="' + RUSTORE_URL + '" target="_blank" rel="noopener noreferrer">' +
       DOWNLOAD_ICON + esc(x('appPromoRuStore')) + '</a>';
-    if (!isIPhone) return '';
-    // Safari tabs cannot inspect the user's Home Screen.
-    try { if (localStorage.getItem(SHORTCUT_ADDED)) return ''; } catch (e) { /* storage unavailable */ }
+    if (!isIOS || shortcutAdded()) return '';
     return '<button type="button" class="hero-install" data-action="show-app-promo">' +
       '<span aria-hidden="true">＋</span>' + esc(x('shortcutButton')) + '</button>';
   }
 
   function shortcutHTML() {
     // Safari 26+ can still report iPhone OS 18.6 in the user agent.
-    var safari = navigator.userAgent.match(/Version\/(\d+).*Safari\//);
-    var version = safari ? Number(safari[1]) : 0;
+    var version = safariVersion ? Number(safariVersion[1]) : 0;
     var steps = [];
-    if (!safari) steps.push('shortcutSafari');
+    if (!safariVersion) steps.push('shortcutSafari');
     steps.push(version && version < 26 ? 'shortcutShare' : 'shortcutMenu', 'shortcutHome');
     if (version >= 26) steps.push('shortcutWebApp');
     steps.push('shortcutAdd');
@@ -521,10 +526,10 @@
     var header = '<aside class="app-promo" aria-labelledby="app-promo-title">' +
       '<div class="app-promo-head">' +
       '<img class="app-promo-icon" src="assets/icon-192.png" alt="" width="38" height="38">' +
-      '<h2 class="app-promo-title" id="app-promo-title">' + esc(x(isIPhone ? 'shortcutTitle' : 'appPromoTitle')) + '</h2>' +
+      '<h2 class="app-promo-title" id="app-promo-title">' + esc(x(isIOS ? 'shortcutTitle' : 'appPromoTitle')) + '</h2>' +
       '<button type="button" class="icon-btn app-promo-close" data-action="dismiss-app-promo" aria-label="' +
       esc(x('appPromoDismiss')) + '">' + icon('ic_close') + '</button></div>';
-    if (isIPhone) return header + shortcutHTML() + '</aside>';
+    if (isIOS) return header + shortcutHTML() + '</aside>';
     var download = '<a class="app-promo-store app-promo-store--live" href="' + RUSTORE_URL +
       '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x('appPromoRuStore')) + '">' +
       DOWNLOAD_ICON + '<span>' + (isAndroid ? esc(x('appPromoRuStore')) : 'RuStore') + '</span></a>';
@@ -538,7 +543,8 @@
   }
 
   function scheduleAppPromo() {
-    if (isIPhone || standalone || !promoRoot || appPromoShown || appPromoTimer || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
+    if (standalone || !promoRoot || appPromoShown || appPromoTimer || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
+    if (isIOS && (!safariVersion || shortcutAdded())) return;
     try {
       if (sessionStorage.getItem(APP_PROMO_SEEN) === '1') return;
     } catch (e) { /* storage may be unavailable */ }

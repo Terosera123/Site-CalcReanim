@@ -1,10 +1,10 @@
 /* Service worker: makes the entire calculator available offline. */
-const CACHE = 'shkala-kom-glazgo-v30';
+const CACHE = 'shkala-kom-glazgo-v31';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/styles.css',
+  './css/styles.css?v=31',
   './js/i18n-data.js',
   './js/i18n-en.js',
   './js/i18n-de.js',
@@ -24,7 +24,7 @@ const ASSETS = [
   './js/web-policies.js',
   './js/history-pdf.js',
   './js/examples.js',
-  './js/app.js',
+  './js/app.js?v=31',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png',
