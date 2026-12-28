@@ -215,39 +215,26 @@ try {
       return badgeStyle.color === cardStyle.color || badgeStyle.backgroundColor === cardStyle.backgroundColor;
     }).length`);
     ok(uncolored === 0, 'animated scale cards keep their category icon colours');
-    await waitFor(`!!document.querySelector('.app-promo.show')`, 'full-app download notice');
-    ok((await textOf('.app-promo-title')) === 'Full app', 'English app notice');
-    const promoStores = await evaluate(`Array.from(document.querySelectorAll('.app-promo-store')).map(el => ({
-      tag: el.tagName, text: el.textContent.trim().replace(/\\s+/g, ' '), disabled: !!el.disabled,
-      href: el.getAttribute('href'), target: el.getAttribute('target'), rel: el.getAttribute('rel')
-    }))`);
-    ok(promoStores.length === 3, 'three app stores in the notice');
-    ok(promoStores[0].tag === 'A' && promoStores[0].href === 'https://www.rustore.ru/catalog/app/com.example.shkalakomglazgo', 'RuStore download URL');
-    ok(promoStores[0].target === '_blank' && promoStores[0].rel.includes('noopener'), 'RuStore opens safely in a new tab');
-    ok(promoStores[1].disabled && promoStores[1].text === 'Google Play soon', 'Google Play is disabled and marked soon');
-    ok(promoStores[2].disabled && promoStores[2].text === 'App Store soon', 'App Store is disabled and marked soon');
-    await click('[data-action="dismiss-app-promo"]');
-    ok((await count('.app-promo')) === 0, 'app notice closes');
-    ok((await evaluate(`sessionStorage.getItem('shkala.appPromo.seen')`)) === '1', 'app notice is remembered for the session');
+    await sleep(1100);
+    ok(!await count('.app-promo'), 'no automatic notice after first launch');
   });
 
   await step('mobile install instructions', async () => {
     const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 ';
     async function reloadAs(userAgent, hidden = false) {
       await send('Network.setUserAgentOverride', {userAgent});
-      await evaluate("sessionStorage.removeItem('shkala.shortcut.seen'); window.oldPage = true");
-      if (userAgent.includes('Android')) await evaluate("sessionStorage.removeItem('shkala.appPromo.seen')");
+      await evaluate("window.oldPage = true");
       await send('Page.reload');
       await waitFor("!window.oldPage && !!document.querySelector('.home-hero')", userAgent);
-      if (hidden || userAgent.includes('CriOS')) {
-        await sleep(1100);
-        ok(!await count('.app-promo'), 'no automatic notice outside Safari or after installation');
+      await sleep(1100);
+      ok(!await count('.app-promo'), 'no automatic notice on any platform');
+      if (hidden || userAgent.includes('Android')) {
         if (hidden) {
           ok(!await count('.hero-install'), 'hide install button');
-          return;
         }
-        await click('.home-hero [data-action="show-app-promo"]');
+        return;
       }
+      await click('.home-hero [data-action="show-app-promo"]');
       await waitFor("!!document.querySelector('.app-promo.show')", userAgent);
     }
     for (const version of [18, 26, 27]) {
@@ -279,9 +266,7 @@ try {
     await send('Page.removeScriptToEvaluateOnNewDocument', {identifier: script.identifier});
     await reloadAs('Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile Safari/537.36');
     ok(await count('.home-hero a.hero-install[href*="rustore.ru"]') === 1, 'Android header download');
-    ok(await count('.app-promo-store') === 1 && await count('.app-promo a[href*="rustore.ru"]') === 1 &&
-      !await count('.shortcut-steps'), 'Android offers only RuStore');
-    await click('[data-action="dismiss-app-promo"]');
+    ok(!await count('.app-promo'), 'Android keeps only the header download');
     await send('Network.setUserAgentOverride', {userAgent: ''});
     await evaluate('window.scrollTo(0, 0)');
   });
@@ -293,20 +278,11 @@ try {
     await click('[data-action="open-language"]');
     await waitFor(`!!document.querySelector('input[name="settings-lang"][value="ru"]')`, 'language dialog');
     await click('input[name="settings-lang"][value="ru"]');
-    // Re-show the session notice to verify its Russian wording.
-    await evaluate(`sessionStorage.removeItem('shkala.appPromo.seen')`);
     await click('[data-action="apply-language"]');
     await sleep(1100);
     await waitFor(`document.querySelector('.settings-topbar .topbar-title')?.textContent === 'Настроить меню'`, 'Russian settings after reload', 8000);
     ok((await evaluate('document.documentElement.lang')) === 'ru', 'html lang set to ru');
-    await waitFor(`!!document.querySelector('.app-promo.show')`, 'Russian full-app notice');
-    ok((await textOf('.app-promo-title')) === 'Полная версия приложения', 'Russian app notice');
-    const soonLabels = await evaluate(`Array.from(document.querySelectorAll('.app-promo-soon')).map(el => el.textContent)`);
-    ok(soonLabels.length === 2 && soonLabels.every(t => t === 'скоро'), 'unavailable stores are marked скоро');
-    const soonOpacity = await evaluate(`Array.from(document.querySelectorAll('.app-promo-store:disabled')).map(el => Number(getComputedStyle(el).opacity))`);
-    ok(soonOpacity.length === 2 && soonOpacity.every(v => v < 0.8), 'unavailable stores are dimmed');
-    await click('[data-action="dismiss-app-promo"]');
-    ok(!(await evaluate(`!!document.querySelector('.app-promo')`)), 'Russian app notice closes');
+    ok(!await count('.app-promo'), 'language reload does not open app notice');
     await shot('03-settings-light');
     await click('[data-action="back"]');
     await waitFor(`location.hash === '#/' && !!document.querySelector('.home-title')`, 'back to home');

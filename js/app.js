@@ -111,15 +111,12 @@
   var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   var onboardingActive = false;
   var promoRoot = document.getElementById('app-promo-root');
-  var appPromoShown = false;
-  var appPromoTimer = null;
   var SHORTCUT_ADDED = 'shkala.shortcutAdded';
   // Safari can present a Macintosh user agent when requesting a desktop site.
   var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent + ' ' + navigator.platform) ||
     (navigator.maxTouchPoints > 0 && /Macintosh|MacIntel/i.test(navigator.userAgent + ' ' + navigator.platform)) ||
     typeof navigator.standalone === 'boolean';
   var isAndroid = !isIOS && /Android/i.test(navigator.userAgent);
-  var APP_PROMO_SEEN = isIOS ? 'shkala.shortcut.seen' : 'shkala.appPromo.seen';
   var safariVersion = navigator.userAgent.match(/Version\/(\d+).*Safari\//);
   var standalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
 
@@ -473,7 +470,6 @@
     state.onboarding = null;
     closeModal(true);
     renderCurrent({keepScroll: true});
-    scheduleAppPromo();
   }
 
   /* ------------------------------------------------------------------ */
@@ -542,22 +538,7 @@
       '</div></aside>';
   }
 
-  function scheduleAppPromo() {
-    if (standalone || !promoRoot || appPromoShown || appPromoTimer || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
-    if (isIOS && (!safariVersion || shortcutAdded())) return;
-    try {
-      if (sessionStorage.getItem(APP_PROMO_SEEN) === '1') return;
-    } catch (e) { /* storage may be unavailable */ }
-    appPromoTimer = setTimeout(function () {
-      appPromoTimer = null;
-      if (appPromoShown || onboardingActive || !Store.getSettings().disclaimerAccepted) return;
-      showAppPromo();
-    }, 900);
-  }
-
   function showAppPromo() {
-    appPromoShown = true;
-    try { sessionStorage.setItem(APP_PROMO_SEEN, '1'); } catch (e) { /* show once per page load */ }
     promoRoot.innerHTML = appPromoHTML();
     requestAnimationFrame(function () {
       var promo = promoRoot.querySelector('.app-promo');
@@ -566,8 +547,6 @@
   }
 
   function dismissAppPromo() {
-    appPromoShown = true;
-    if (appPromoTimer) { clearTimeout(appPromoTimer); appPromoTimer = null; }
     if (promoRoot) promoRoot.innerHTML = '';
   }
 
@@ -2422,8 +2401,6 @@
   renderCurrent();
   if (!Store.getSettings().disclaimerAccepted) {
     showOnboarding();
-  } else {
-    scheduleAppPromo();
   }
 
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !/[?&]nosw=1(?:&|$)/.test(location.search)) {
