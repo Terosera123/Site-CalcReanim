@@ -1,5 +1,5 @@
 /* Service worker: makes the entire calculator available offline. */
-const CACHE = 'shkala-kom-glazgo-v33';
+const CACHE = 'shkala-kom-glazgo-v34';
 const ASSETS = [
   './',
   './index.html',

@@ -315,6 +315,11 @@ try {
     await waitFor(`location.hash === '#/scale/hit4t' && document.querySelector('.hero-title')?.textContent === '4T (ГИТ)'`, '4T screen');
     await noOverflow('4T form');
     await choose('thrombocytopenia', 1);
+    await send('Page.reload', {});
+    await waitFor(`!!document.querySelector('#restored-input button')`, 'draft notice');
+    await click('#restored-input button');
+    await waitFor(`!document.querySelector('#restored-input') && !localStorage.getItem('shkala.draft.hit4t')`, 'discard draft');
+    await choose('thrombocytopenia', 1);
     await choose('timing', 2);
     await choose('thrombosis', 0);
     await choose('other', 0);
@@ -461,12 +466,23 @@ try {
     await click('.modal [data-action="close-modal"]');
     await waitFor(`!document.querySelector('.modal-backdrop')`, 'clear dialog closed');
     ok((await count('.history-card')) === 2, 'cancel keeps history');
+    await evaluate(`(() => {
+      const entries = JSON.parse(localStorage.getItem('shkala.history.v1'));
+      entries[0].calculationVersion = 'old';
+      Shkala.store.saveHistory(entries);
+    })()`);
     await click('.history-card [data-action="open-history"]');
     await waitFor(`location.hash.startsWith('#/scale/glasgow?h=')`, 'reopen GCS from history');
     await waitFor(`!!document.querySelector('input[data-field-id="pupils"]')`, 'GCS form loaded');
+    ok(await count('.original-result[open]') === 1, 'older version expanded');
+    ok((await textOf('.scale-body')).includes('Версия расчёта отличается'), 'recalculation warning');
     ok((await evaluate(`document.querySelector('input[data-field-id="pupils"]').checked`)) === true, 'reopened pupils switch');
     ok((await evaluate(`document.querySelector('[data-action="open-options"][data-field-id="eye"]').dataset.selected`)) === '0', 'reopened eye selection');
     ok((await evaluate(`document.querySelector('input[name="radio-glasgow-pupilReaction"]:checked')?.value`)) === '1', 'reopened pupil radio');
+    const previous = await textOf('.original-result p');
+    await click('button.btn-calculate');
+    await waitFor(`!!document.querySelector('.result-score')`, 'recalculated GCS');
+    ok((await textOf('.original-result p')) === previous, 'original still visible after recalculation');
     await click('.back-fab');
     await waitFor(`location.hash === '#/history'`, 'back to history');
   });
@@ -537,12 +553,18 @@ try {
     await goHash('#/scale/parkland');
     await waitFor(`document.querySelector('.hero-title')?.textContent === 'Паркленд'`, 'Parkland screen');
     ok((await evaluate(`document.querySelector('[data-action="open-unit"][data-field="weight"]').textContent.trim()`)).startsWith('кг'), 'kg default');
-    await setValue('#f-parkland-weight', '70');
-    await setValue('#f-parkland-tbsa', '20');
-    await click('button.btn-calculate');
-    await waitFor(`!!document.querySelector('.result-score')`, 'Parkland result');
-    const scoreKg = await textOf('.result-score');
-    ok(scoreKg.includes('5600'), 'Parkland 70 kg / 20% = 5600 ml, got: ' + scoreKg);
+    const cases = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/parkland-cases.json'), 'utf8'));
+    for (const c of cases) {
+      await setValue('#f-parkland-weight', c.weight);
+      await setValue('#f-parkland-tbsa', c.tbsa);
+      await click('button.btn-calculate');
+      if (c.ml === null) {
+        ok(await evaluate(`!document.querySelector('#form-error').hidden`), 'invalid input ' + JSON.stringify(c));
+      } else {
+        ok((await textOf('.result-score')).includes(String(c.ml)), 'Parkland ' + JSON.stringify(c));
+      }
+      if (!c.switchToLb) await click('[data-action="reset-scale"]');
+    }
     await chooseUnit('weight', 1);
     await waitFor(`Math.abs(parseFloat(document.querySelector('#f-parkland-weight').value.replace(',', '.')) - 154.32) < 0.05`, 'weight converted to lb');
     ok((await evaluate(`document.querySelector('[data-action="open-unit"][data-field="weight"]').textContent.trim()`)).startsWith('lb'), 'unit button shows lb');
@@ -582,10 +604,10 @@ try {
     await waitFor(`!!document.querySelector('.home-title')`, 'home after reload', 8000);
     ok((await evaluate(`document.querySelectorAll('.scale-card').length`)) === 62, 'menu selection persisted after reload');
     ok(!(await evaluate(`!!document.querySelector('.onboarding-modal')`)), 'onboarding is not shown again');
-    ok((await evaluate(`JSON.parse(localStorage.getItem('shkala.history.v1')).length`)) === 3, 'history persisted after reload');
+    ok((await evaluate(`JSON.parse(localStorage.getItem('shkala.history.v1')).length`)) === 6, 'history persisted: 4T, both GCS versions and three Parkland results');
     // Clear-all confirmation and import through the real hidden file input.
     await click('a[href="#/history"]');
-    await waitFor(`location.hash === '#/history' && document.querySelectorAll('.history-card').length === 3`, 'history before clear');
+    await waitFor(`location.hash === '#/history' && document.querySelectorAll('.history-card').length === 6`, 'history before clear');
     await click('#history-clear-btn');
     await waitFor(`!!document.querySelector('[data-action="confirm-clear"]')`, 'clear confirmation');
     await click('[data-action="confirm-clear"]');

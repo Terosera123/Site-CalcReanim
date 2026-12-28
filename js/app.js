@@ -26,6 +26,10 @@
     example_math: {"ru": "Разбор примера", "en": "Example calculation", "de": "Beispielrechnung", "fr": "Détail du calcul"},
     result_old: {"ru": "Прежний результат · Нужен пересчёт", "en": "Previous result · Recalculation required", "de": "Vorheriges Ergebnis · Neuberechnung erforderlich", "fr": "Résultat précédent · Nouveau calcul requis"},
     recalculate: {"ru": "Пересчитать", "en": "Recalculate", "de": "Neu berechnen", "fr": "Recalculer"},
+    restoredInput: {ru:'Восстановлен предыдущий ввод', en:'Previous input restored', de:'Eingaben wiederhergestellt', fr:'Saisie restaurée'},
+    startOver: {ru:'Начать заново', en:'Start over', de:'Neu beginnen', fr:'Recommencer'},
+    changedVersion: {ru:'Версия расчёта отличается или неизвестна. При пересчёте будет использована текущая версия.', en:'The original version differs or is unknown. Recalculation uses the current version.', de:'Die ursprüngliche Version weicht ab oder ist unbekannt. Die Neuberechnung verwendet die aktuelle Version.', fr:'La version initiale est différente ou inconnue. Le calcul utilisera la version actuelle.'},
+    oldResult: {ru:'Прежний результат', en:'Previous result', de:'Früheres Ergebnis', fr:'Résultat précédent'},
     draftSaved: {"ru": "Черновик сохранён", "en": "Draft saved", "de": "Entwurf gespeichert", "fr": "Brouillon enregistré"},
     progress: {"ru": "Заполнено", "en": "Completed", "de": "Ausgefüllt", "fr": "Rempli"},
     nextMissing: {"ru": "К следующему пропуску", "en": "Next missing field", "de": "Nächstes fehlendes Feld", "fr": "Champ manquant suivant"},
@@ -853,7 +857,7 @@
       entry = Store.getHistory().find(function (e) { return e.id === historyId && e.tag === tag && Store.canReopen(e); }) || null;
     }
     var draft = null;
-    if (!example) try { draft = JSON.parse(localStorage.getItem('shkala.draft.' + tag)); } catch (e) {}
+    if (!example && !historyId) try { draft = JSON.parse(localStorage.getItem('shkala.draft.' + tag)); } catch (e) {}
     if (!entry && draft && draft.version === CALCULATION_VERSION && draft.unitIndex) fields.forEach(function (f) { var idx = draft.unitIndex[f.id]; if (f.units && Number.isInteger(idx) && idx >= 0 && idx < f.units.length) unitIndex[f.id] = idx; });
     var inputs = entry ? Store.normalizeInputs(entry.inputs) : draft && draft.version === CALCULATION_VERSION ? Store.normalizeInputs(draft.inputs) : null;
     var initial = {};
@@ -1140,13 +1144,20 @@
       esc(x(example ? 'example_end' : 'example_load')) + '</button></div>';
     if (def.intro) body += '<div class="info-box intro-box tone-info">' + newline(def.intro) + '</div>';
     body += '<div class="form-tools"><span id="form-progress" role="status"></span><button type="button" class="text-btn" data-action="next-missing">' + esc(x('nextMissing')) + '</button><span id="draft-status"></span></div>';
-    if (scaleState.originalEntry) body += '<details class="original-result"><summary>' + esc(S.formatDate(scaleState.originalEntry.time, true)) + ' · ' + esc(x('algorithm')) + ': ' + esc(scaleState.originalEntry.calculationVersion || x('unknownVersion')) + '</summary><p>' + newline(scaleState.originalEntry.body) + '</p></details>';
+    if (scaleState.draft) body += '<div class="info-box tone-info" id="restored-input">' + esc(x('restoredInput')) +
+      ' <button type="button" class="text-btn" data-action="reset-scale">' + esc(x('startOver')) + '</button></div>';
+    var original = scaleState.originalEntry;
+    var changed = original && original.calculationVersion !== CALCULATION_VERSION;
+    if (changed) body += '<div class="info-box tone-info" role="status">' + esc(x('changedVersion')) + '</div>';
     body += '<form id="scale-form" novalidate>' +
       formGroupsHTML(def.fields, scaleState, parsed.tag) +
       '<div id="form-error" class="form-error" role="alert" hidden></div>' +
       '<button type="submit" class="btn btn-primary btn-calculate">' + esc(def.calculateLabel) + '</button>' +
       '</form>' +
       '<div id="result-region" class="result-region" aria-live="polite">' + resultHTML(scaleState) + '</div>' +
+      (original ? '<details class="original-result"' + (changed ? ' open' : '') + '><summary>' + esc(x('oldResult')) +
+        ' · ' + esc(S.formatDate(original.time, true)) + ' · ' + esc(x('algorithm')) + ': ' +
+        esc(original.calculationVersion || x('unknownVersion')) + '</summary><p>' + newline(original.body) + '</p></details>' : '') +
       '<button type="button" class="btn btn-tonal btn-reset" data-action="reset-scale">' + esc(example ? x('example_end') : S.r('action_reset')) + '</button>' +
       sourceHTML(def) +
       '<div class="scale-support"><a class="support-pill" href="' + SUPPORT_URL + '" target="_blank" rel="noopener noreferrer">' +
@@ -1411,7 +1422,9 @@
     scaleState.result = outcome;
     scaleState.resultInputs = checked.collected;
     scaleState.resultUnitIndex = Object.assign({}, scaleState.unitIndex);
-    if (!scaleState.example) try { localStorage.removeItem("shkala.draft." + scaleState.tag); } catch (e) {}
+    var restored = document.getElementById('restored-input');
+    if (restored) restored.remove();
+    if (!scaleState.example && (!scaleState.originalEntry || scaleState.edited)) try { localStorage.removeItem("shkala.draft." + scaleState.tag); } catch (e) {}
     scaleState.savedAt = entry ? entry.time : Date.now();
     scaleState.savedEntryId = entry ? entry.id : null;
     if (entry) {

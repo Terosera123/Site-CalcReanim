@@ -1,0 +1,8 @@
+[
+  {"weight":"70","tbsa":"","ml":null},
+  {"weight":"19","tbsa":"1","ml":null},
+  {"weight":"20","tbsa":"1","ml":80},
+  {"weight":"250","tbsa":"100","ml":100000},
+  {"weight":"250","tbsa":"101","ml":null},
+  {"weight":"70","tbsa":"20","ml":5600,"switchToLb":true}
+]

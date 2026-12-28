@@ -1,17 +1,17 @@
 # Graph Report - Site  (2026-12-28)
 
 ## Corpus Check
-- 61 files · ~204,921 words
+- 61 files · ~204,715 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .webmanifest 1)
 
 ## Summary
-- 664 nodes · 1155 edges · 51 communities (33 shown, 18 thin omitted)
+- 664 nodes · 1154 edges · 50 communities (32 shown, 18 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 41 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d3593516`
+- Built from commit: `9101697f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -46,7 +46,6 @@
 - Калькулятор Реаниматолога — веб-версия
 - test-registration.cjs
 - app.js
-- modalCloseButton
 - test-policies.cjs
 - scale-data-a.js
 - x
@@ -83,7 +82,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (51 total, 18 thin omitted)
+## Communities (50 total, 18 thin omitted)
 
 ### Community 0 - "browser-all-scales.mjs"
 Cohesion: 0.05
@@ -94,8 +93,8 @@ Cohesion: 0.06
 Nodes (17): apacheBicarbonateScore(), apacheCreatinineMgDlScore(), apacheHematocritScore(), apacheLeukocyteScore(), apachePhScore(), apachePotassiumScore(), apacheRespiratoryRateScore(), apacheTemperatureScore() (+9 more)
 
 ### Community 2 - "app.js"
-Cohesion: 0.16
-Nodes (21): applyLanguageFromModal(), closeModal(), deleteHistoryEntry(), doClearHistory(), downloadFile(), exportCSVFile(), exportHistoryPdf(), exportJSONFile() (+13 more)
+Cohesion: 0.13
+Nodes (24): applyLanguageFromModal(), closeModal(), currentRouteHash(), deleteHistoryEntry(), doClearHistory(), downloadFile(), exportCSVFile(), exportHistoryPdf() (+16 more)
 
 ### Community 3 - "store.js"
 Cohesion: 0.12
@@ -134,8 +133,8 @@ Cohesion: 0.09
 Nodes (11): Исправления после повторной сверки, Находки, меняющие результат или отбор пациента, Неполные/спорные трактовки без ошибки суммы, Повторная проверка вычислений, Результаты проверки клинических трактовок, Статус на 26.12.2026, Учёт изменений, Что проверено без подтверждённых ошибок подсчёта (+3 more)
 
 ### Community 12 - "x"
-Cohesion: 0.20
-Nodes (18): clearFormErrors(), collectValues(), cssEscape(), currentRouteHash(), fieldWrap(), findField(), openChoiceSheet(), openUnitSheet() (+10 more)
+Cohesion: 0.27
+Nodes (14): clearFormErrors(), collectValues(), cssEscape(), fieldWrap(), findField(), openChoiceSheet(), pickChoice(), pickUnit() (+6 more)
 
 ### Community 13 - "renderHomeResults"
 Cohesion: 0.22
@@ -199,19 +198,15 @@ Nodes (8): root, assert, fs, html, manifest, missing, path, sw
 
 ### Community 29 - "app.js"
 Cohesion: 0.11
-Nodes (33): closeModalAndMaybeOnboarding(), copyText(), fieldHTML(), fieldPlaceholder(), finishOnboarding(), formatDisplayNumber(), formGroupsHTML(), fromBase() (+25 more)
-
-### Community 30 - "modalCloseButton"
-Cohesion: 0.48
-Nodes (7): confirmClearHistory(), modalCloseButton(), openChangelog(), openExportModal(), openLanguageModal(), openNoteModal(), showModal()
+Nodes (32): closeModalAndMaybeOnboarding(), copyText(), fieldHTML(), fieldPlaceholder(), formatDisplayNumber(), formGroupsHTML(), fromBase(), initialRawValues() (+24 more)
 
 ### Community 31 - "test-policies.cjs"
 Cohesion: 0.18
 Nodes (8): assert, context, fs, html, path, root, sw, vm
 
 ### Community 34 - "x"
-Cohesion: 0.26
-Nodes (12): appPromoHTML(), bmiScaleHTML(), calculateScale(), dataSum(), installButtonHTML(), markPrevious(), offerUpdate(), prefersReduced() (+4 more)
+Cohesion: 0.16
+Nodes (21): appPromoHTML(), bmiScaleHTML(), calculateScale(), confirmClearHistory(), dataSum(), markPrevious(), modalCloseButton(), offerUpdate() (+13 more)
 
 ### Community 49 - "ref_path"
 Cohesion: 0.33
@@ -233,7 +228,7 @@ _Questions this graph is uniquely positioned to answer:_
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
 - **Why does `buildManualValues()` connect `_load.cjs` to `test-manual-b.cjs`, `test-manual-a.cjs`?**
   _High betweenness centrality (0.001) - this node is a cross-community bridge._
+- **Should `app.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.13405797101449277 - nodes in this community are weakly interconnected._
 - **Should `store.js` be split into smaller, more focused modules?**
   _Cohesion score 0.12222222222222222 - nodes in this community are weakly interconnected._
-- **Should `test-manual-b.cjs` be split into smaller, more focused modules?**
-  _Cohesion score 0.0846774193548387 - nodes in this community are weakly interconnected._
