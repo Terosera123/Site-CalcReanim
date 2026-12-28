@@ -182,6 +182,7 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['*://mc.yandex.ru/*']});
   await send('Network.setCacheDisabled', {cacheDisabled: true});
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true, screenWidth: 390, screenHeight: 844});
 
@@ -358,6 +359,10 @@ try {
     await waitFor(`[...document.querySelectorAll('.scale-title')].some(x => x.textContent === 'Шкала Ком Глазго')`, 'GCS search');
     await click('.scale-card');
     await waitFor(`location.hash === '#/scale/glasgow'`, 'GCS screen');
+    ok(await evaluate(`window.ym.a.filter(([id, action]) => id === 116129477 && action === 'init').length === 1`), 'one Metrica initialization');
+    ok(await evaluate(`window.ym.a.at(-1)[1] === 'hit' && window.ym.a.at(-1)[2] === location.href`), 'virtual page view for GCS');
+    ok(await evaluate(`!JSON.stringify(window.ym.a).includes('?h=')`), 'no history IDs in Metrica calls');
+    ok(await evaluate(`!!document.querySelector('#scale-form').closest('.ym-hide-content')`), 'mask clinical form in Session Replay');
     await shot('04-gcs-form');
     await click('button.btn-calculate');
     await waitFor(`!document.getElementById('form-error').hidden`, 'validation error shown');

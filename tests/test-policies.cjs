@@ -15,6 +15,8 @@ for (const kind of ['privacy', 'terms']) {
     const lines = policies[kind] && policies[kind][lang];
     assert(Array.isArray(lines) && lines.length > 10, `${kind}.${lang} exists`);
     const text = lines.join('\n');
+    assert(/Яндекс Метрик|Yandex Metrica/.test(text), `${kind}.${lang} describes analytics`);
+    if (kind === 'privacy') assert(text.includes('116129477') && /cookie/i.test(text));
     assert(text.includes('localStorage'), `${kind}.${lang} describes browser storage`);
     assert(!/AppMetrica|Firebase|Android|widget|виджет|Google Drive/i.test(text),
       `${kind}.${lang} has no app-only services`);

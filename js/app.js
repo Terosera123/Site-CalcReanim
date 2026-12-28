@@ -562,7 +562,7 @@
 
   function searchFieldHTML(id, value, placeholder, clearAction, extraClass) {
     return '<div class="search-field ' + (extraClass || '') + '">' + icon('ic_search') +
-      '<input id="' + id + '" class="search-input" type="search" value="' + esc(value) + '" placeholder="' +
+      '<input id="' + id + '" class="search-input ym-disable-keys" type="search" value="' + esc(value) + '" placeholder="' +
       esc(placeholder) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="' +
       esc(placeholder) + '">' +
       '<button type="button" class="search-clear' + (value ? '' : ' hidden') + '" data-action="' + clearAction +
@@ -634,7 +634,7 @@
     var scale = S.scaleByTag(entry.tag);
     if (!scale) { slot.innerHTML = ''; return; }
     var time = S.formatDate(entry.time, false);
-    slot.innerHTML = '<a class="continue-card" href="#/scale/' + encodeURIComponent(entry.tag) + '?h=' + encodeURIComponent(entry.id) + '">' +
+    slot.innerHTML = '<a class="continue-card ym-hide-content" href="#/scale/' + encodeURIComponent(entry.tag) + '?h=' + encodeURIComponent(entry.id) + '">' +
       '<span class="continue-icon">' + icon('ic_history') + '</span>' +
       '<span class="continue-text"><span class="continue-eyebrow">' + esc(S.r('last_calc_eyebrow')) + '</span>' +
       '<span class="continue-title">' + esc(entry.scale || scale.title) + '</span>' +
@@ -1003,7 +1003,7 @@
       var displayVal = formatDisplayNumber(field, v, scaleState);
       inner = '<div class="field-head"><label class="field-label" for="' + fid + '">' + esc(field.label) + '</label>' +
         unitButtonHTML(field, scaleState) + '</div>' +
-        '<input id="' + fid + '" class="input" type="text" inputmode="decimal" autocomplete="off" ' +
+        '<input id="' + fid + '" class="input ym-disable-keys" type="text" inputmode="decimal" autocomplete="off" ' +
         'data-field-id="' + esc(field.id) + '" data-field-type="number" value="' + esc(displayVal) + '" placeholder="' +
         esc(fieldPlaceholder(field, scaleState)) + '" aria-label="' + esc(field.label) + '"' +
         (field.optional ? ' data-optional="true"' : '') +
@@ -1162,7 +1162,7 @@
       sourceHTML(def) +
       '<div class="scale-support"><a class="support-pill" href="' + SUPPORT_URL + '" target="_blank" rel="noopener noreferrer">' +
       esc(S.r('support_project')) + '</a></div>';
-    root.innerHTML = '<main class="page scale-page' + (def.isLegacy ? ' legacy-scale' : '') + '" id="main-content">' +
+    root.innerHTML = '<main class="page scale-page ym-hide-content' + (def.isLegacy ? ' legacy-scale' : '') + '" id="main-content">' +
       '<div class="float-back-wrap"><button type="button" class="icon-btn back-fab" data-action="back" aria-label="' +
       esc(S.r('action_back')) + '">' + icon('ic_back') + '</button></div>' +
       '<div class="page-body scale-body">' +
@@ -1371,6 +1371,7 @@
     if (!state.scale || !state.scale.result || state.scale.stale || state.scale.example) { toast(S.r('result_need_calc')); return; }
     var old = document.getElementById('print-report'); if (old) old.remove();
     var report = document.createElement('article'); report.id = 'print-report';
+    report.className = 'ym-hide-content';
     var data = state.scale.resultInputs;
     report.innerHTML = '<h1>' + esc(state.scale.def.meta.title) + '</h1><p>' + esc(S.formatDate(state.scale.savedAt, true)) + ' · ' + esc(x('algorithm')) + ': ' + CALCULATION_VERSION + '</p>' +
       state.scale.fields.map(function (f) {
@@ -1611,7 +1612,7 @@
 
   function renderHistoryPage() {
     var total = Store.getHistory().length;
-    root.innerHTML = '<main class="page history-page" id="main-content">' +
+    root.innerHTML = '<main class="page history-page ym-hide-content" id="main-content">' +
       '<div class="sticky-header history-header"><div class="topbar">' +
       '<button type="button" class="icon-btn" data-action="back" aria-label="' + esc(S.r('action_back')) + '">' + icon('ic_back') + '</button>' +
       '<div class="topbar-titles"><h1 class="topbar-title">' + esc(S.r('history_title')) + '</h1></div>' +
@@ -1735,7 +1736,7 @@
     activeModal = {type: 'note', id: id};
     var html = '<div class="modal-head"><h2 class="modal-title" id="modal-title">' + esc(S.r('history_note_title')) + '</h2>' +
       modalCloseButton() + '</div>' +
-      '<textarea id="note-input" class="textarea" maxlength="' + Store.MAX_NOTE + '" placeholder="' +
+      '<textarea id="note-input" class="textarea ym-disable-keys" maxlength="' + Store.MAX_NOTE + '" placeholder="' +
       esc(S.r('history_note_hint')) + '">' + esc(entry.note || '') + '</textarea>' +
       '<div class="note-privacy">' + icon('ic_shield', 'tiny-icon') + '<span>' + esc(S.r('history_note_privacy_hint')) + '</span></div>' +
       '<div class="modal-actions note-actions">' +
@@ -2032,6 +2033,34 @@
   /* Router and lifecycle                                               */
   /* ------------------------------------------------------------------ */
 
+  var lastMetrikaUrl;
+  function trackPage(parsed) {
+    if (Store.getSettings().analytics === false || location.protocol === 'file:') return;
+    // Keep saved calculation IDs out of page views and virtual referrers.
+    var route = parsed.name === 'home' ? '' : parsed.name;
+    if (parsed.name === 'scale' && state.scale) route += '/' + encodeURIComponent(state.scale.tag);
+    var url = location.origin + location.pathname + location.search + '#/' + route;
+    if (url === lastMetrikaUrl) return;
+
+    if (!lastMetrikaUrl) {
+      window.ym = window.ym || function () {
+        (window.ym.a = window.ym.a || []).push(arguments);
+      };
+      window.ym.l = Date.now();
+      var tag = document.createElement('script');
+      tag.async = true;
+      tag.src = 'https://mc.yandex.ru/metrika/tag.js?id=116129477';
+      document.head.appendChild(tag);
+      window.ym(116129477, 'init', {
+        ssr: true, webvisor: true, clickmap: true, ecommerce: 'dataLayer',
+        referrer: document.referrer, url: url, accurateTrackBounce: true, trackLinks: true
+      });
+    } else {
+      window.ym(116129477, 'hit', url, {title: document.title, referer: lastMetrikaUrl});
+    }
+    lastMetrikaUrl = url;
+  }
+
   function renderCurrent(opts) {
     opts = opts || {};
     if (renderedHash !== null && !opts.keepScroll) scrollMemory[renderedHash] = window.scrollY;
@@ -2063,6 +2092,7 @@
       document.title = S.r('scale_not_found') + ' — ' + appName();
     }
     renderedHash = hash;
+    trackPage(parsed);
     if (!opts.keepScroll) {
       var y = scrollMemory[hash] || 0;
       requestAnimationFrame(function () { window.scrollTo(0, y); });

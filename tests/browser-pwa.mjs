@@ -83,6 +83,7 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['*://mc.yandex.ru/*']});
   // Accelerate only the five-minute poll and its clock after the simulated deploy.
   await send('Page.addScriptToEvaluateOnNewDocument', {source: `
     if (typeof ServiceWorkerRegistration !== 'undefined') {

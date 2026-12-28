@@ -143,6 +143,8 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true, screenWidth: 390, screenHeight: 844});
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['*://mc.yandex.ru/*']});
   await send('Page.navigate', {url: BASE + '/index.html?nosw=1'});
   await waitFor(`!!window.Shkala && !!window.Shkala.store`, 8000);
   await evaluate(`localStorage.setItem('shkala.settings.v1', JSON.stringify({theme:'light', lang:'ru', disclaimerAccepted:true, menu:{}, unitPrefs:{}, analytics:true})); location.hash='#/'; location.reload();`);
